@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Perangkat Ajar IPA SMP Kelas 8 – Kurikulum Merdeka</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --cream: #faf8f3;
+    --gold: #c8963e;
+    --teal: #1e6b6b;
+    --paper: #fffef9;
+    --border: #d4c9b0;
+    --sidebar-w: 310px;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Source Serif 4', Georgia, serif; background: var(--cream); color: var(--ink); margin: 0; min-height: 100vh; }
+
+  /* HEADER */
+  #app-header {
+    background: var(--ink); color: var(--cream);
+    padding: .7rem 1.5rem; display: flex; align-items: center;
+    justify-content: space-between; gap: 1rem;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,.35);
+  }
+  #app-header h1 { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; letter-spacing:.02em; line-height:1.2; margin:0; }
+  #app-header .subtitle { font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--gold); letter-spacing:.08em; margin-top:2px; text-transform:uppercase; }
+  .header-badge { font-family:'JetBrains Mono',monospace; font-size:.6rem; background:var(--gold); color:var(--ink); padding:.25rem .6rem; border-radius:2px; font-weight:500; letter-spacing:.06em; white-space:nowrap; }
+
+  /* LAYOUT */
+  #layout { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: calc(100vh - 52px); }
+
+  /* SIDEBAR */
+  #sidebar { background:#f0ece2; border-right:1px solid var(--border); padding:1rem 1rem 1.5rem; overflow-y:auto; position:sticky; top:52px; height:calc(100vh - 52px); }
+  .sidebar-section-title { font-family:'JetBrains Mono',monospace; font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); font-weight:500; margin:1.1rem 0 .45rem; padding-bottom:.25rem; border-bottom:1px solid var(--border); }
+  .sidebar-section-title:first-child { margin-top:0; }
+
+  /* Identity form */
+  .form-group { margin-bottom:.65rem; }
+  .form-group label { display:block; font-size:.68rem; font-family:'JetBrains Mono',monospace; letter-spacing:.04em; color:#666; margin-bottom:.2rem; }
+  .form-group input { width:100%; border:1px solid var(--border); background:var(--paper); padding:.35rem .55rem; font-size:.76rem; font-family:'Source Serif 4',serif; color:var(--ink); border-radius:3px; outline:none; transition:border .2s; }
+  .form-group input:focus { border-color:var(--teal); }
+
+  /* Bab accordion */
+  .bab-item { margin-bottom:.3rem; }
+  .bab-header {
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%; background:transparent; border:1px solid transparent;
+    padding:.45rem .6rem; font-size:.76rem; font-family:'Source Serif 4',serif;
+    color:var(--ink); border-radius:4px; cursor:pointer; transition:all .18s; text-align:left; line-height:1.3;
+  }
+  .bab-header:hover { background:#e5dfd0; border-color:var(--border); }
+  .bab-header.active { background:var(--teal); color:#fff; border-color:var(--teal); font-weight:600; }
+  .bab-header.has-open { background:#d9f0f0; border-color:var(--teal); color:var(--teal); font-weight:600; }
+  .bab-num { font-family:'JetBrains Mono',monospace; font-size:.58rem; opacity:.75; display:block; margin-bottom:1px; }
+  .bab-arrow { font-size:.65rem; transition:transform .2s; flex-shrink:0; margin-left:.3rem; }
+  .bab-arrow.open { transform:rotate(90deg); }
+
+  /* Sub-bab panel */
+  .subbab-panel { display:none; padding:.2rem 0 .2rem .5rem; border-left:2px solid var(--teal); margin-left:.6rem; margin-top:.15rem; }
+  .subbab-panel.open { display:block; }
+  .subbab-btn {
+    display:block; width:100%; text-align:left; background:transparent;
+    border:1px solid transparent; padding:.32rem .55rem; margin-bottom:.2rem;
+    font-size:.72rem; font-family:'Source Serif 4',serif; color:#444;
+    border-radius:3px; cursor:pointer; transition:all .15s; line-height:1.3;
+  }
+  .subbab-btn:hover { background:#e5dfd0; color:var(--ink); }
+  .subbab-btn.active { background:var(--gold); color:var(--ink); font-weight:600; border-color:var(--gold); }
+  .subbab-num { font-family:'JetBrains Mono',monospace; font-size:.56rem; color:#888; display:block; }
+
+  /* Subbab notice chip */
+  #subbab-notice {
+    display:none; background:#fff8e8; border:1px solid var(--gold);
+    border-radius:3px; padding:.35rem .6rem; font-size:.72rem; color:#7a5a10;
+    font-family:'JetBrains Mono',monospace; letter-spacing:.02em; margin-bottom:.5rem;
+  }
+
+  /* Print button */
+  #btn-print { width:100%; background:var(--gold); color:var(--ink); border:none; padding:.6rem; font-family:'Playfair Display',serif; font-size:.82rem; font-weight:700; border-radius:4px; cursor:pointer; letter-spacing:.03em; transition:background .2s, transform .1s; display:flex; align-items:center; justify-content:center; gap:.4rem; margin-top:.9rem; }
+  #btn-print:hover { background:#b8842e; }
+  #btn-print:active { transform:scale(.98); }
+
+  /* MAIN */
+  #main { padding:1.25rem 1.5rem; display:flex; flex-direction:column; gap:1rem; }
+
+  /* Tabs */
+  #perangkat-tabs { display:flex; flex-wrap:wrap; gap:.35rem; }
+  .tab-btn { font-family:'JetBrains Mono',monospace; font-size:.63rem; letter-spacing:.06em; padding:.35rem .75rem; border:1.5px solid var(--border); background:var(--paper); color:#555; border-radius:3px; cursor:pointer; transition:all .18s; font-weight:500; }
+  .tab-btn:hover { background:#e8e2d8; color:var(--ink); border-color:#b0a895; }
+  .tab-btn.active { background:var(--ink); color:var(--cream); border-color:var(--ink); }
+
+  /* Document preview */
+  #doc-preview { background:var(--paper); border:1px solid var(--border); box-shadow:0 4px 30px rgba(0,0,0,.08); padding:2.25rem 2.75rem; max-width:800px; margin:0 auto; width:100%; min-height:480px; }
+
+  /* Document styles */
+  .doc-header-bar { display:flex; gap:1rem; border:2px solid var(--ink); margin-bottom:1.2rem; }
+  .doc-logo-box { width:78px; min-width:78px; background:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:.45rem; color:var(--cream); font-family:'Playfair Display',serif; font-size:1.35rem; font-weight:900; }
+  .doc-logo-box span { font-family:'JetBrains Mono',monospace; font-size:.43rem; letter-spacing:.1em; margin-top:2px; color:var(--gold); text-align:center; }
+  .doc-school-info { flex:1; padding:.45rem .7rem; border-left:2px solid var(--ink); }
+  .doc-school-name { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; line-height:1.2; }
+  .doc-school-meta { font-size:.68rem; color:#555; margin-top:.2rem; font-family:'JetBrains Mono',monospace; letter-spacing:.02em; }
+  .doc-title-section { text-align:center; border-bottom:2px solid var(--ink); padding-bottom:.7rem; margin-bottom:.9rem; }
+  .doc-type-badge { display:inline-block; border:1.5px solid var(--ink); font-family:'JetBrains Mono',monospace; font-size:.58rem; letter-spacing:.12em; padding:.14rem .5rem; margin-bottom:.35rem; }
+  .doc-main-title { font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:900; text-transform:uppercase; letter-spacing:.05em; line-height:1.2; margin:.25rem 0; }
+  .doc-sub-title { font-size:.8rem; color:#444; font-style:italic; }
+  .doc-meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:.35rem .75rem; background:#f5f0e8; border:1px solid var(--border); padding:.55rem .75rem; margin-bottom:1rem; font-size:.74rem; }
+  .doc-meta-item { display:flex; gap:.3rem; }
+  .doc-meta-label { font-family:'JetBrains Mono',monospace; font-size:.62rem; color:#666; min-width:88px; }
+  .doc-meta-value { font-weight:600; }
+  .doc-section { margin-bottom:.9rem; }
+  .doc-section-title { font-family:'Playfair Display',serif; font-size:.92rem; font-weight:700; border-left:3px solid var(--gold); padding-left:.5rem; margin-bottom:.45rem; text-transform:uppercase; letter-spacing:.03em; }
+  .doc-text { font-size:.8rem; line-height:1.75; text-align:justify; }
+  .doc-list { font-size:.8rem; line-height:1.75; padding-left:1.2rem; margin:.25rem 0; }
+  .doc-list li { margin-bottom:.15rem; }
+  .doc-table { width:100%; border-collapse:collapse; font-size:.74rem; margin:.4rem 0; }
+  .doc-table th { background:var(--ink); color:var(--cream); padding:.38rem .55rem; text-align:left; font-family:'JetBrains Mono',monospace; font-size:.6rem; letter-spacing:.04em; }
+  .doc-table td { padding:.35rem .55rem; border:1px solid var(--border); vertical-align:top; }
+  .doc-table tr:nth-child(even) td { background:#f7f3eb; }
+  .answer-box { border:1px solid var(--border); min-height:55px; padding:.45rem; background:#fff; margin:.35rem 0; font-size:.74rem; color:#bbb; font-style:italic; }
+  .doc-signature { margin-top:1.4rem; border-top:1.5px solid var(--border); padding-top:.9rem; }
+  .sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; font-size:.74rem; }
+  .sig-box { text-align:center; }
+  .sig-city-date { font-style:italic; margin-bottom:.25rem; }
+  .sig-role { font-weight:600; margin-bottom:3.2rem; }
+  .sig-name { font-weight:700; text-decoration:underline; border-top:1px solid #aaa; padding-top:.18rem; display:inline-block; min-width:115px; }
+  .sig-nip { font-family:'JetBrains Mono',monospace; font-size:.6rem; color:#666; }
+  .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:320px; color:#aaa; gap:.65rem; }
+  .empty-state .icon { font-size:2.2rem; }
+  .empty-state p { font-size:.83rem; font-style:italic; text-align:center; }
+
+  /* PRINT */
+  @media print {
+    @page { size:A4 portrait; margin:1.5cm; }
+    body * { visibility:hidden; }
+    #doc-preview, #doc-preview * { visibility:visible; }
+    #doc-preview {
+      position:fixed !important; top:0 !important; left:0 !important;
+      width:100% !important; max-width:100% !important;
+      margin:0 !important; padding:0 !important;
+      border:none !important; box-shadow:none !important;
+      background:white !important; overflow:visible !important;
+    }
+    * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    body { background:white !important; margin:0 !important; }
+    .doc-header-bar { border:2px solid #000 !important; }
+    .doc-logo-box { background:#1a1a2e !important; color:#faf8f3 !important; }
+    .doc-logo-box span { color:#c8963e !important; }
+    .doc-table th { background:#1a1a2e !important; color:#fff !important; }
+    .doc-section-title { border-left:3px solid #c8963e !important; }
+    .doc-meta-grid { background:#f5f0e8 !important; }
+    .doc-table tr:nth-child(even) td { background:#f7f3eb !important; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width:768px) {
+    :root { --sidebar-w:100%; }
+    #layout { grid-template-columns:1fr; }
+    #sidebar { position:static; height:auto; }
+    #doc-preview { padding:1.1rem .9rem; }
+    .doc-main-title { font-size:.95rem; }
+    .sig-grid { grid-template-columns:1fr; }
+    .doc-meta-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header id="app-header">
+  <div>
+    <h1>Portal Perangkat Ajar IPA SMP Kelas 8</h1>
+    <div class="subtitle">Kurikulum Merdeka &nbsp;·&nbsp; Tahun Pelajaran <span id="hdr-tp">2024/2025</span></div>
+  </div>
+  <div class="header-badge">K. Merdeka</div>
+</header>
+
+<div id="layout">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-section-title">Identitas Sekolah</div>
+    <div class="form-group"><label>Nama Sekolah</label><input type="text" id="f-sekolah" value="SMP Negeri 1 Nusantara" placeholder="Nama sekolah..."></div>
+    <div class="form-group"><label>Nama Guru Mata Pelajaran</label><input type="text" id="f-guru" value="Siti Rahayu, S.Pd." placeholder="Nama guru..."></div>
+    <div class="form-group"><label>NIP Guru</label><input type="text" id="f-nip-guru" value="19850512 201001 2 004" placeholder="NIP guru..."></div>
+    <div class="form-group"><label>Nama Kepala Sekolah</label><input type="text" id="f-kepsek" value="Drs. Ahmad Fauzi, M.Pd." placeholder="Nama kepala sekolah..."></div>
+    <div class="form-group"><label>NIP Kepala Sekolah</label><input type="text" id="f-nip-kepsek" value="19720318 199803 1 002" placeholder="NIP kepala sekolah..."></div>
+    <div class="form-group"><label>Tahun Pelajaran</label><input type="text" id="f-tahun" value="2024/2025" placeholder="2024/2025"></div>
+
+    <div class="sidebar-section-title">Navigasi Bab &amp; Sub Bab</div>
+    <div id="bab-nav"></div>
+
+    <button id="btn-print" onclick="printDoc()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Cetak / Simpan PDF
+    </button>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+    <div id="subbab-notice" class="no-print">📌 Modul Ajar &amp; Bahan Ajar: pilih sub bab terlebih dahulu dari sidebar kiri.</div>
+    <div id="perangkat-tabs" class="no-print">
+      <button class="tab-btn active" data-type="cp"    onclick="selectType('cp')">CP</button>
+      <button class="tab-btn" data-type="tp"    onclick="selectType('tp')">TP</button>
+      <button class="tab-btn" data-type="atp"   onclick="selectType('atp')">ATP</button>
+      <button class="tab-btn" data-type="modul" onclick="selectType('modul')">Modul Ajar</button>
+      <button class="tab-btn" data-type="kktp"  onclick="selectType('kktp')">KKTP</button>
+      <button class="tab-btn" data-type="lkpd"  onclick="selectType('lkpd')">LKPD</button>
+      <button class="tab-btn" data-type="bahan" onclick="selectType('bahan')">Bahan Ajar</button>
+    </div>
+    <div id="doc-preview"><div id="doc-content"></div></div>
+  </main>
+</div>
+
+<script>
+// ============================================================
+// PRINT
+// ============================================================
+function printDoc(){
+  var content = document.getElementById('doc-content');
+  if(!content || !content.innerHTML.trim() || content.querySelector('.empty-state')){
+    alert('Pilih Bab dan Jenis Perangkat terlebih dahulu sebelum mencetak.');
+    return;
+  }
+  setTimeout(function(){ window.print(); }, 150);
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let currentBab    = 1;
+let currentSubBab = null; // index into babData[n].subBab array, or null
+let currentType   = 'cp';
+let openBab       = 1;    // which bab accordion is open
+
+// ============================================================
+// DATA — Bab + Sub Bab
+// ============================================================
+const babData = {
+  1: {
+    title: "Pengenalan Sel", kelas:"VIII / Ganjil", jam:"18 JP",
+    subBab: [
+      { id:"1-1", label:"1.1 Mikroskop dan Penggunaannya",         jam:"6 JP" },
+      { id:"1-2", label:"1.2 Sel Hewan dan Sel Tumbuhan",          jam:"8 JP" },
+      { id:"1-3", label:"1.3 Spesialisasi Sel",                    jam:"4 JP" }
+    ]
+  },
+  2: {
+    title: "Struktur dan Fungsi Tubuh Makhluk Hidup", kelas:"VIII / Ganjil", jam:"24 JP",
+    subBab: [
+      { id:"2-1", label:"2.1 Sistem Pencernaan",    jam:"6 JP" },
+      { id:"2-2", label:"2.2 Sistem Peredaran Darah", jam:"6 JP" },
+      { id:"2-3", label:"2.3 Sistem Pernapasan",    jam:"6 JP" },
+      { id:"2-4", label:"2.4 Sistem Ekskresi",      jam:"6 JP" }
+    ]
+  },
+  3: {
+    title: "Usaha, Energi, dan Pesawat Sederhana", kelas:"VIII / Genap", jam:"18 JP",
+    subBab: [
+      { id:"3-1", label:"3.1 Usaha dan Energi",       jam:"9 JP" },
+      { id:"3-2", label:"3.2 Pesawat Sederhana",      jam:"9 JP" }
+    ]
+  },
+  4: {
+    title: "Getaran, Gelombang, dan Cahaya", kelas:"VIII / Genap", jam:"24 JP",
+    subBab: [
+      { id:"4-1", label:"4.1 Getaran dan Gelombang",              jam:"8 JP" },
+      { id:"4-2", label:"4.2 Alat Optik",                         jam:"8 JP" },
+      { id:"4-3", label:"4.3 Indra Penglihatan dan Pendengaran",  jam:"8 JP" }
+    ]
+  },
+  5: {
+    title: "Unsur, Senyawa, dan Campuran", kelas:"VIII / Genap", jam:"18 JP",
+    subBab: [
+      { id:"5-1", label:"5.1 Zat Aditif dan Adiktif",  jam:"6 JP" },
+      { id:"5-2", label:"5.2 Unsur dan Senyawa",        jam:"6 JP" },
+      { id:"5-3", label:"5.3 Campuran",                 jam:"6 JP" }
+    ]
+  },
+  6: {
+    title: "Struktur Bumi dan Perkembangannya", kelas:"VIII / Genap", jam:"18 JP",
+    subBab: [
+      { id:"6-1", label:"6.1 Lapisan Bumi",              jam:"6 JP" },
+      { id:"6-2", label:"6.2 Gempa Bumi dan Gunung Berapi", jam:"6 JP" },
+      { id:"6-3", label:"6.3 Lempeng Tektonik",          jam:"6 JP" }
+    ]
+  }
+};
+
+// ============================================================
+// SUB-BAB CONTENT — Modul Ajar
+// ============================================================
+const modulData = {
+  "1-1": {
+    title:"Mikroskop dan Penggunaannya",
+    tujuan:"Peserta didik dapat menjelaskan bagian-bagian mikroskop, fungsinya, dan menggunakan mikroskop dengan prosedur yang benar dan aman untuk mengamati objek berukuran mikro.",
+    pemantik:"Pernahkah kamu melihat gambar sel di buku pelajaran? Alat apa yang digunakan para ilmuwan untuk melihat benda sekecil itu?",
+    model:"Inkuiri Terbimbing",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Guru menampilkan gambar berbagai objek mikro (bakteri, serbuk sari, sel darah). Tanya jawab: apa yang dibutuhkan untuk melihat benda-benda tersebut? Penyampaian tujuan pembelajaran.", waktu:"15 menit"},
+      {tahap:"Inti – Eksplorasi", isi:"Peserta didik mengamati bagian-bagian mikroskop secara langsung, mencocokkan dengan diagram berlabel yang disediakan, lalu mengisi lembar identifikasi bagian mikroskop.", waktu:"20 menit"},
+      {tahap:"Inti – Elaborasi", isi:"Demonstrasi guru: langkah-langkah menyiapkan preparat dan menggunakan mikroskop. Peserta didik secara bergantian mencoba mengamati preparat huruf 'e' dari koran.", waktu:"25 menit"},
+      {tahap:"Penutup", isi:"Peserta didik menjawab pertanyaan refleksi: 'Apa yang berubah saat kamu melihat huruf melalui mikroskop?' Rangkuman bersama dan penugasan membuat laporan singkat.", waktu:"10 menit"}
+    ],
+    asesmen:["Lembar observasi kegiatan praktikum (sikap)","Tes lisan identifikasi bagian mikroskop (pengetahuan)","Laporan pengamatan singkat (keterampilan)"],
+    media:["Mikroskop cahaya (1 per 4 siswa)","Preparat huruf 'e' dari koran","Lembar diagram mikroskop berlabel","Video 'Cara Menggunakan Mikroskop yang Benar'"]
+  },
+  "1-2": {
+    title:"Sel Hewan dan Sel Tumbuhan",
+    tujuan:"Peserta didik dapat mengidentifikasi organel-organel sel hewan dan sel tumbuhan, menjelaskan fungsinya, serta membedakan kedua jenis sel berdasarkan struktur khasnya.",
+    pemantik:"Jika sel adalah 'pabrik' kehidupan, bagian-bagian apa yang ada di dalam pabrik itu, dan apa perbedaan 'pabrik' pada hewan dan tumbuhan?",
+    model:"Discovery Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Apersepsi: guru menampilkan foto sel bawang merah dan sel darah merah di layar. Peserta didik diminta menyebutkan perbedaan yang tampak.", waktu:"10 menit"},
+      {tahap:"Inti – Pengamatan", isi:"Praktikum: membuat dan mengamati preparat basah sel bawang merah (sel tumbuhan) dan sel epitel rongga mulut (sel hewan) dengan perbesaran 100× dan 400×.", waktu:"30 menit"},
+      {tahap:"Inti – Analisis", isi:"Kelompok mengisi tabel perbandingan organel yang ditemukan, berdiskusi mengapa tumbuhan memiliki dinding sel dan kloroplas.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Presentasi 2 kelompok, tanggapan kelas, koreksi dan penguatan oleh guru. Peserta didik mengisi kartu keluar (exit ticket).", waktu:"10 menit"}
+    ],
+    asesmen:["Tabel perbandingan sel hewan & tumbuhan","Sketsa hasil pengamatan mikroskop (keterampilan)","Kuis 5 soal pilihan ganda (pengetahuan)"],
+    media:["Mikroskop cahaya","Bawang merah & cotton bud untuk preparat","Larutan Methylene Blue","Poster organel sel berwarna"]
+  },
+  "1-3": {
+    title:"Spesialisasi Sel",
+    tujuan:"Peserta didik dapat menjelaskan pengertian spesialisasi sel, memberikan contoh sel terspesialisasi pada hewan dan tumbuhan, serta mengaitkannya dengan tingkatan organisasi kehidupan.",
+    pemantik:"Mengapa sel saraf bentuknya sangat panjang dan bercabang? Mengapa sel darah merah tidak memiliki inti? Ada hubungannya kah bentuk dengan tugasnya?",
+    model:"Problem-Based Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Guru menampilkan gambar berbagai sel terspesialisasi (neuron, eritrosit, sel otot, sel akar rambut). Pertanyaan pemantik: 'Mengapa sel-sel ini bentuknya berbeda-beda?'", waktu:"10 menit"},
+      {tahap:"Inti – Analisis Kasus", isi:"Setiap kelompok mendapat kartu kasus berisi 1 jenis sel terspesialisasi. Tugas: analisis bentuk → fungsi → organel dominan yang dimiliki.", waktu:"25 menit"},
+      {tahap:"Inti – Koneksi Konsep", isi:"Peserta didik menyusun diagram alur: sel terspesialisasi → jaringan → organ → sistem organ → organisme, menggunakan contoh konkret dari tubuh manusia.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Galeri belajar: tiap kelompok menempel hasil kerja, kelompok lain memberi komentar dengan sticky note. Refleksi dan penugasan.", waktu:"15 menit"}
+    ],
+    asesmen:["Diagram alur tingkatan organisasi kehidupan","Kartu analisis sel terspesialisasi","Tes uraian singkat"],
+    media:["Kartu kasus sel terspesialisasi (cetak)","Sticky note & kertas plano","Buku Siswa IPA Kelas VIII Kurikulum Merdeka","Video animasi spesialisasi sel"]
+  },
+  "2-1": {
+    title:"Sistem Pencernaan",
+    tujuan:"Peserta didik dapat mendeskripsikan organ-organ sistem pencernaan manusia, menjelaskan proses pencernaan mekanis dan kimiawi, serta menghubungkan gangguan sistem pencernaan dengan pola hidup.",
+    pemantik:"Apa yang terjadi pada sepotong roti dari saat kamu menggigitnya hingga nutrisinya terserap ke darah?",
+    model:"Project-Based Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Tayangan video singkat perjalanan makanan dalam sistem pencernaan. Tanya jawab aktivasi pengetahuan awal tentang organ pencernaan.", waktu:"10 menit"},
+      {tahap:"Inti – Praktikum Uji Makanan", isi:"Uji kandungan amilum dengan larutan Lugol, protein dengan Biuret, dan lemak dengan kertas buram pada 4 bahan makanan berbeda.", waktu:"30 menit"},
+      {tahap:"Inti – Diskusi Proses", isi:"Kelompok menganalisis: di organ mana tiap zat makanan (karbohidrat, protein, lemak) dicerna dan diserap? Menyusun peta konsep pencernaan.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Presentasi peta konsep dan diskusi gangguan pencernaan (maag, diare, konstipasi) dikaitkan dengan kebiasaan makan siswa.", waktu:"10 menit"}
+    ],
+    asesmen:["Laporan uji kandungan makanan","Peta konsep sistem pencernaan","Tes pilihan ganda 10 soal"],
+    media:["Peralatan uji makanan (tabung reaksi, lugol, biuret, kertas buram)","Model torso manusia / poster sistem pencernaan","Video animasi proses pencernaan"]
+  },
+  "2-2": {
+    title:"Sistem Peredaran Darah",
+    tujuan:"Peserta didik dapat mengidentifikasi komponen darah dan fungsinya, menjelaskan mekanisme peredaran darah besar dan kecil, serta menganalisis faktor yang memengaruhi kesehatan jantung.",
+    pemantik:"Mengapa jantung kita berdetak tanpa henti selama 24 jam? Apa yang akan terjadi jika jantung berhenti hanya 5 menit saja?",
+    model:"Inkuiri Terbimbing",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Peserta didik menghitung denyut nadi sendiri selama 1 menit dalam kondisi duduk, lalu setelah lompat 20 kali. Diskusi: mengapa berbeda?", waktu:"10 menit"},
+      {tahap:"Inti – Eksplorasi Komponen Darah", isi:"Menganalisis gambar/foto preparat darah: identifikasi eritrosit, leukosit, dan trombosit, catat ciri dan fungsi masing-masing dalam tabel.", waktu:"20 menit"},
+      {tahap:"Inti – Simulasi Aliran Darah", isi:"Menggunakan diagram berlabel, peserta didik menelusuri dan menandai jalur peredaran darah besar dan kecil dengan warna berbeda (merah=oksigen, biru=CO₂).", waktu:"25 menit"},
+      {tahap:"Penutup", isi:"Diskusi penyakit sistem peredaran darah (anemia, hipertensi, aterosklerosis) dan cara pencegahannya. Rangkuman bersama.", waktu:"15 menit"}
+    ],
+    asesmen:["Diagram aliran darah berwarna","Tabel komponen darah","Tes lisan / kuis"],
+    media:["Stetoskop sederhana","Diagram peredaran darah besar & kecil (cetak berwarna)","Gambar preparat darah","Stop watch / jam tangan"]
+  },
+  "2-3": {
+    title:"Sistem Pernapasan",
+    tujuan:"Peserta didik dapat mendeskripsikan organ-organ pernapasan, menjelaskan mekanisme inspirasi dan ekspirasi, serta menganalisis dampak polusi udara dan kebiasaan merokok pada sistem pernapasan.",
+    pemantik:"Kamu bisa menahan napas berapa lama? Mengapa tubuhmu memaksa bernapas kembali?",
+    model:"Discovery Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Eksperimen singkat: tiupkan napas ke cermin dingin, amati titik embun. Diskusi: apa yang ada dalam udara yang kamu hembuskan?", waktu:"10 menit"},
+      {tahap:"Inti – Model Pernapasan", isi:"Membuat model paru-paru sederhana dari botol plastik, balon, dan sedotan. Demonstrasikan inspirasi dan ekspirasi, amati gerakan balon.", waktu:"30 menit"},
+      {tahap:"Inti – Analisis Volume Udara", isi:"Meniupkan udara ke dalam kantong plastik, ukur volume udara tidal. Diskusi perbedaan volume tidal, komplementer, suplementer, dan residu.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Analisis gambar paru-paru perokok vs sehat. Diskusi kampanye anti-rokok: apa yang bisa dilakukan siswa? Refleksi.", waktu:"10 menit"}
+    ],
+    asesmen:["Laporan percobaan model paru-paru","Tabel perbandingan volume udara","Tes uraian tentang mekanisme pernapasan"],
+    media:["Botol plastik 1,5L, balon, sedotan, selotip (bahan model)","Cermin kecil","Kantong plastik transparan","Poster organ pernapasan"]
+  },
+  "2-4": {
+    title:"Sistem Ekskresi",
+    tujuan:"Peserta didik dapat mendeskripsikan organ-organ ekskresi (ginjal, kulit, paru-paru, hati), menjelaskan proses pembentukan urin, dan menghubungkan fungsi ekskresi dengan menjaga homeostasis tubuh.",
+    pemantik:"Mengapa warna urin bisa berbeda-beda? Apa artinya jika urin berwarna sangat gelap atau terlalu jernih?",
+    model:"Problem-Based Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Guru menampilkan gambar perbandingan warna urin (dari sangat gelap hingga transparan). Peserta didik diminta menjelaskan apa yang memengaruhi warna urin.", waktu:"10 menit"},
+      {tahap:"Inti – Studi Struktur Ginjal", isi:"Menganalisis diagram potongan membujur ginjal: korteks, medula, pelvis renalis. Fokus pada struktur nefron: glomerulus, kapsul Bowman, tubulus. Isi bagan berlabel.", waktu:"25 menit"},
+      {tahap:"Inti – Proses Pembentukan Urin", isi:"Kelompok menyusun kartu urutan proses: filtrasi → reabsorpsi → augmentasi. Tiap kartu berisi organ, zat yang diproses, dan hasil proses.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Diskusi: mengapa penting minum 8 gelas air per hari? Hubungan dehidrasi dengan fungsi ginjal. Penugasan membuat infografis organ ekskresi.", waktu:"15 menit"}
+    ],
+    asesmen:["Bagan berlabel struktur ginjal","Kartu urutan proses pembentukan urin","Infografis organ ekskresi (penugasan)"],
+    media:["Diagram potongan ginjal (cetak besar)","Kartu proses pembentukan urin (siap gunting)","Model/torso ginjal (jika tersedia)","Video pembentukan urin"]
+  },
+  "3-1": {
+    title:"Usaha dan Energi",
+    tujuan:"Peserta didik dapat menjelaskan konsep usaha dan energi, menghitung besar usaha menggunakan rumus W = F×s, menganalisis hubungan usaha dengan energi kinetik dan potensial, serta menerapkan hukum kekekalan energi.",
+    pemantik:"Apakah orang yang mendorong tembok bata tanpa berhasil menggesernya telah melakukan usaha? Jelaskan menurut fisika!",
+    model:"Inkuiri Terbimbing",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Demonstrasi: mendorong meja (bergerak) vs mendorong dinding (tidak bergerak). Diskusi: manakah yang melakukan usaha? Pengenalan konsep usaha dalam fisika.", waktu:"10 menit"},
+      {tahap:"Inti – Percobaan Usaha pada Bidang Miring", isi:"Menggunakan neraca pegas, troli, dan papan miring. Ukur gaya yang diperlukan untuk menarik troli: (a) langsung ke atas, (b) melalui bidang miring. Hitung W = F×s untuk masing-masing.", waktu:"30 menit"},
+      {tahap:"Inti – Energi Kinetik & Potensial", isi:"Meluncurkan bola dari ketinggian berbeda ke plastisin. Ukur kedalaman bekas. Analisis: hubungan ketinggian (Ep) → kecepatan (Ek) → dampak.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Mengerjakan 3 soal hitungan usaha dan energi. Koreksi bersama. Rangkuman hukum kekekalan energi mekanik.", waktu:"10 menit"}
+    ],
+    asesmen:["Laporan percobaan bidang miring","Soal hitungan usaha, Ek, Ep","Tes tertulis 5 soal"],
+    media:["Neraca pegas, troli, papan miring, penggaris","Bola dan plastisin","Papan tulis untuk hitungan bersama"]
+  },
+  "3-2": {
+    title:"Pesawat Sederhana",
+    tujuan:"Peserta didik dapat mengidentifikasi jenis-jenis pesawat sederhana (tuas, katrol, bidang miring, roda dan poros), menghitung keuntungan mekanis, serta menganalisis penerapannya dalam kehidupan sehari-hari.",
+    pemantik:"Bagaimana seorang petugas pemindah piano bisa mengangkat benda 300 kg seorang diri menggunakan alat sederhana?",
+    model:"Project-Based Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Tantangan fisik: 2 siswa diminta mengangkat buku yang sama menggunakan (a) tangan langsung dan (b) tuas dari penggaris. Diskusi mengapa lebih mudah.", waktu:"10 menit"},
+      {tahap:"Inti – Eksplorasi Jenis Pesawat Sederhana", isi:"Rotasi 4 stasiun: (1) Tuas golongan I,II,III; (2) Katrol tetap, bebas, majemuk; (3) Bidang miring & ulir; (4) Roda dan poros. Tiap stasiun: identifikasi, hitung KM, catat contoh.", waktu:"35 menit"},
+      {tahap:"Inti – Aplikasi Masalah", isi:"Kelompok mendapat soal cerita: 'Rancanglah sistem katrol untuk mengangkat beban 500 N dengan gaya kuasa maksimal 125 N.' Gambar skema dan hitung KM yang dibutuhkan.", waktu:"15 menit"},
+      {tahap:"Penutup", isi:"Presentasi solusi tiap kelompok. Diskusi pesawat sederhana majemuk (misalnya sepeda). Kesimpulan dan penugasan mencari 5 pesawat sederhana di rumah.", waktu:"10 menit"}
+    ],
+    asesmen:["Tabel eksplorasi 4 jenis pesawat sederhana","Gambar skema solusi masalah katrol","Penugasan pesawat sederhana di rumah"],
+    media:["Kit pesawat sederhana (tuas, katrol, bidang miring)","Neraca pegas dan beban berbagai massa","Lembar rotasi stasiun belajar"]
+  },
+  "4-1": {
+    title:"Getaran dan Gelombang",
+    tujuan:"Peserta didik dapat menjelaskan karakteristik getaran (amplitudo, frekuensi, periode), membedakan gelombang transversal dan longitudinal, serta menghitung cepat rambat gelombang.",
+    pemantik:"Mengapa senar gitar yang dipetik kencang menghasilkan suara keras, dan senar yang pendek menghasilkan nada tinggi?",
+    model:"Inkuiri Terbimbing",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Demonstrasi bandul sederhana: ayunkan dengan simpangan kecil vs besar, lalu panjang tali berbeda. Catat waktu 10 getaran. Diskusi pola yang ditemukan.", waktu:"10 menit"},
+      {tahap:"Inti – Percobaan Bandul", isi:"Setiap kelompok menyelidiki pengaruh: (a) panjang tali vs periode, (b) massa bandul vs periode. Catat data dalam tabel, buat grafik, tarik kesimpulan.", waktu:"30 menit"},
+      {tahap:"Inti – Gelombang Tali", isi:"Menggunakan tali panjang di lantai: satu ujung digetarkan naik-turun (transversal) lalu mendorong-tarik (longitudinal). Identifikasi puncak, lembah, rapatan, regangan.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Latihan soal: hitung f, T, dan v gelombang dari data yang diberikan. Koreksi bersama.", waktu:"10 menit"}
+    ],
+    asesmen:["Grafik dan analisis percobaan bandul","Tabel data getaran & gelombang","Latihan soal hitungan"],
+    media:["Bandul sederhana (benang + beban)","Tali panjang 3–4 meter","Stopwatch","Penggaris dan papan grafik"]
+  },
+  "4-2": {
+    title:"Alat Optik",
+    tujuan:"Peserta didik dapat menjelaskan sifat-sifat cahaya, mendeskripsikan cara kerja kamera, lup, mikroskop, teleskop, dan periskop, serta menghitung perbesaran bayangan menggunakan rumus lensa.",
+    pemantik:"Bagaimana teleskop dapat melihat bintang yang jaraknya triliunan kilometer? Apa bedanya dengan kacamata biasa?",
+    model:"Discovery Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Demonstrasi dispersi cahaya dengan prisma: cahaya putih terurai menjadi pelangi. Diskusi: apa itu cahaya? Sifat apa saja yang dimiliki cahaya?", waktu:"10 menit"},
+      {tahap:"Inti – Percobaan Lensa", isi:"Percobaan pembentukan bayangan lensa cembung: variasikan jarak benda (2F, F<s<2F, s<F), amati bayangan pada layar. Catat sifat bayangan (nyata/maya, tegak/terbalik, besar/kecil).", waktu:"30 menit"},
+      {tahap:"Inti – Rangkaian Lensa (Mikroskop Sederhana)", isi:"Susun dua lensa cembung (lensa lemah + kuat) dalam tabung sedotan besar. Gunakan untuk mengamati huruf kecil. Diskusi prinsip kerja mikroskop.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Menyelesaikan soal: hitung fokus lensa, jarak bayangan, dan perbesaran. Review cara kerja 5 alat optik. Koreksi bersama.", waktu:"10 menit"}
+    ],
+    asesmen:["Tabel sifat bayangan lensa cembung","Laporan percobaan mikroskop sederhana","Soal hitungan lensa"],
+    media:["Lensa cembung berbagai fokus","Layar putih & sumber cahaya","Prisma kaca","Tabung paralon/sedotan besar untuk mikroskop sederhana"]
+  },
+  "4-3": {
+    title:"Indra Penglihatan dan Pendengaran",
+    tujuan:"Peserta didik dapat menganalisis struktur mata dan telinga, menjelaskan mekanisme penglihatan dan pendengaran, mengidentifikasi gangguan pada kedua indra, dan menghubungkannya dengan konsep gelombang yang telah dipelajari.",
+    pemantik:"Mengapa kita kesulitan melihat di tempat gelap, namun kelelawar dapat 'melihat' dengan sempurna tanpa cahaya?",
+    model:"Problem-Based Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Tes buta warna sederhana (kartu Ishihara). Diskusi: bagian mata mana yang bertanggung jawab untuk melihat warna? Apa artinya buta warna?", waktu:"10 menit"},
+      {tahap:"Inti – Struktur Mata & Mekanisme Penglihatan", isi:"Menganalisis diagram penampang mata, melabeli bagian-bagian (kornea, iris, pupil, lensa, retina, fovea, saraf optik). Simulasikan akomodasi: lihat ujung jari dekat, lalu benda jauh bergantian.", waktu:"25 menit"},
+      {tahap:"Inti – Gangguan Penglihatan", isi:"Analisis kasus: pasien A tidak bisa melihat jauh (miopi), pasien B tidak bisa melihat dekat (hipermetropi). Gambar diagram pembentukan bayangan yang salah → tentukan jenis lensa koreksi.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Analisis diagram telinga: bagaimana gelombang bunyi diubah menjadi impuls saraf? Diskusi gangguan pendengaran (tuli konduksi vs saraf). Rangkuman dan refleksi.", waktu:"15 menit"}
+    ],
+    asesmen:["Diagram mata berlabel","Gambar koreksi gangguan penglihatan","Kuis 8 soal indra penglihatan & pendengaran"],
+    media:["Kartu tes buta warna (cetak/digital)","Diagram penampang mata & telinga (cetak besar)","Penggaris & busur (untuk diagram koreksi lensa)"]
+  },
+  "5-1": {
+    title:"Zat Aditif dan Adiktif",
+    tujuan:"Peserta didik dapat mengidentifikasi jenis-jenis zat aditif (pewarna, pengawet, pemanis, penyedap) pada produk makanan, membedakan zat aditif alami vs sintetis, menjelaskan dampak zat adiktif, dan mengevaluasi pola konsumsi yang sehat.",
+    pemantik:"Lihat komposisi kemasan makanan favoritmu — berapa banyak bahan yang tidak kamu kenali? Apakah aman?",
+    model:"Project-Based Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Setiap siswa diminta membawa 1 kemasan makanan. Baca komposisinya: ada berapa bahan yang tidak dikenal? Diskusi: untuk apa bahan-bahan itu ditambahkan?", waktu:"10 menit"},
+      {tahap:"Inti – Investigasi Label Produk", isi:"Kelompok menganalisis 5 kemasan berbeda. Klasifikasikan tiap bahan: pewarna/pengawet/pemanis/penyedap/antioksidan, dan tentukan alami atau sintetis. Susun dalam tabel besar.", waktu:"30 menit"},
+      {tahap:"Inti – Dampak Zat Adiktif", isi:"Analisis studi kasus: dampak rokok (nikotin), alkohol, dan narkoba terhadap organ tubuh (otak, paru-paru, hati). Kelompok membuat mini-poster kampanye 'Hidup Sehat Tanpa Zat Adiktif'.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Pameran mini-poster. Voting poster terbaik. Diskusi: apa yang bisa dilakukan siswa sebagai konsumen cerdas? Refleksi.", waktu:"10 menit"}
+    ],
+    asesmen:["Tabel klasifikasi zat aditif dari label produk","Mini-poster kampanye anti-zat adiktif","Tes benar-salah 10 pernyataan"],
+    media:["Berbagai kemasan makanan/minuman","Daftar zat aditif BPOM (cetak)","Kertas A3 untuk poster","Spidol warna"]
+  },
+  "5-2": {
+    title:"Unsur dan Senyawa",
+    tujuan:"Peserta didik dapat membedakan unsur dan senyawa, menuliskan lambang unsur sesuai IUPAC, menjelaskan pembentukan senyawa dari unsur-unsurnya, dan memberikan contoh unsur dan senyawa dalam kehidupan sehari-hari.",
+    pemantik:"Air terdiri dari hidrogen dan oksigen. Hidrogen bisa terbakar, oksigen membantu pembakaran — tapi air justru memadamkan api! Bagaimana bisa?",
+    model:"Discovery Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Demonstrasi: tunjukkan larutan garam (NaCl). Diskusi: NaCl terbuat dari Natrium (logam yang reaktif di air) + Klorin (gas beracun) — tapi garam aman dimakan. Mengapa?", waktu:"10 menit"},
+      {tahap:"Inti – Kartu Unsur", isi:"Permainan kartu: tiap siswa mendapat kartu 1 unsur (berisi lambang, nama, wujud, penggunaan sehari-hari). Tugas: kelompokkan logam/nonlogam/metaloid, cari pasangan untuk membentuk senyawa.", waktu:"25 menit"},
+      {tahap:"Inti – Sifat Senyawa vs Unsur Penyusunnya", isi:"Analisis tabel perbandingan: sifat H₂ (gas mudah terbakar) + O₂ (gas pendukung pembakaran) → H₂O (cair, memadamkan api). Fe (magnetik) + S (nonmagnetik) → FeS (tidak magnetik). Diskusi kesimpulan.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Latihan menulis rumus kimia dan membaca nama senyawa. Kuis singkat: cocokkan nama dengan lambang unsur. Rangkuman.", waktu:"15 menit"}
+    ],
+    asesmen:["Hasil pengelompokan kartu unsur","Tabel perbandingan sifat unsur vs senyawa","Kuis lambang unsur (15 unsur populer)"],
+    media:["Kartu unsur (cetak dan laminating)","Tabel periodik besar (poster)","Benda-benda yang mengandung unsur/senyawa (logam, garam, belerang)"]
+  },
+  "5-3": {
+    title:"Campuran",
+    tujuan:"Peserta didik dapat membedakan campuran homogen (larutan) dan heterogen (koloid, suspensi), menjelaskan metode pemisahan campuran yang sesuai, serta mengaplikasikan konsep pemisahan campuran dalam konteks kehidupan nyata.",
+    pemantik:"Air laut asin. Bagaimana petani garam di pesisir memisahkan garam dari air laut menggunakan energi matahari?",
+    model:"Inkuiri Terbimbing",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Tunjukkan 3 gelas: (1) air + gula (larutan), (2) air + susu (koloid), (3) air + pasir (suspensi). Peserta didik mengamati dan mengurutkan dari yang paling 'bening'. Diskusi perbedaannya.", waktu:"10 menit"},
+      {tahap:"Inti – Metode Pemisahan", isi:"Rotasi 3 stasiun praktikum: (1) Filtrasi: pisahkan pasir dari air menggunakan kertas saring; (2) Evaporasi: panaskan larutan garam hingga garam mengkristal; (3) Kromatografi: pisahkan pigmen tinta spidol menggunakan kertas saring & air.", waktu:"35 menit"},
+      {tahap:"Inti – Analisis Metode", isi:"Kelompok mendiskusikan: metode pemisahan mana yang cocok untuk memurnikan air sungai keruh? Susun urutan prosesnya.", waktu:"10 menit"},
+      {tahap:"Penutup", isi:"Diskusi aplikasi industri: penyulingan minyak bumi (distilasi), pengolahan air minum (filtrasi+koagulasi), pembuatan garam (evaporasi). Rangkuman.", waktu:"15 menit"}
+    ],
+    asesmen:["Laporan 3 stasiun praktikum pemisahan","Diagram urutan pemurnian air sungai","Tes pilihan ganda 10 soal campuran"],
+    media:["Peralatan filtrasi (corong, kertas saring, statif)","Lampu bunsen / kompor kecil, cawan penguap","Spidol warna & kertas saring (kromatografi)","Gelas beker & pengaduk"]
+  },
+  "6-1": {
+    title:"Lapisan Bumi",
+    tujuan:"Peserta didik dapat mendeskripsikan susunan lapisan bumi (kerak, mantel, inti luar, inti dalam), menjelaskan karakteristik fisik tiap lapisan, dan mengaitkan struktur bumi dengan fenomena geologi di permukaan.",
+    pemantik:"Jika bumi seperti telur rebus, bagian mana yang paling tipis tapi paling penting bagi kehidupan? Dan mengapa 'putih telurnya' bisa mengalir?",
+    model:"Discovery Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Potong telur rebus menjadi dua. Samakan dengan lapisan bumi: cangkang → kerak, putih → mantel, kuning → inti. Diskusi: mengapa analogi ini menarik sekaligus tidak sempurna?", waktu:"10 menit"},
+      {tahap:"Inti – Analisis Data Lapisan Bumi", isi:"Peserta didik menganalisis tabel data 4 lapisan bumi: kedalaman, suhu, tekanan, wujud materi, komposisi kimia. Buat diagram lingkaran berlabel dari data tersebut.", waktu:"25 menit"},
+      {tahap:"Inti – Model Plastisin", isi:"Kelompok membuat model penampang bumi dari plastisin 4 warna (sesuai 4 lapisan) dengan proporsi yang tepat (kerak tipis!). Potong menjadi dua untuk menampilkan penampang.", waktu:"20 menit"},
+      {tahap:"Penutup", isi:"Diskusi: bagaimana manusia 'mengetahui' isi bumi tanpa pernah mengebor sampai inti? Jawab: gelombang seismik. Pengantar materi berikutnya. Refleksi.", waktu:"15 menit"}
+    ],
+    asesmen:["Diagram berlabel lapisan bumi (dari data)","Model plastisin penampang bumi","Kuis 5 pertanyaan lapisan bumi"],
+    media:["Telur rebus (untuk demonstrasi)","Plastisin 4 warna","Data lapisan bumi (tabel cetak)","Penggaris & jangka untuk diagram"]
+  },
+  "6-2": {
+    title:"Gempa Bumi dan Gunung Berapi",
+    tujuan:"Peserta didik dapat menjelaskan penyebab dan jenis-jenis gempa bumi, mendeskripsikan proses erupsi gunung berapi beserta material yang dihasilkan, dan menyusun langkah mitigasi bencana yang tepat.",
+    pemantik:"Indonesia punya 127 gunung berapi aktif dan sering dilanda gempa. Apakah ini kutukan atau justru ada manfaatnya?",
+    model:"Problem-Based Learning",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Tayangan video singkat erupsi Gunung Merapi atau gempa di Lombok. Diskusi: apa yang menyebabkan peristiwa itu? Apa yang seharusnya kita lakukan saat terjadi?", waktu:"10 menit"},
+      {tahap:"Inti – Analisis Peta Persebaran", isi:"Kelompok menganalisis peta persebaran gempa dan gunung berapi aktif di dunia. Identifikasi pola: di mana konsentrasinya? Cocokkan dengan batas lempeng tektonik.", waktu:"25 menit"},
+      {tahap:"Inti – Simulasi Erupsi", isi:"Membuat model gunung berapi dari botol plastik & tanah liat. Simulasi erupsi dengan soda kue + cuka + pewarna merah. Amati aliran 'lava' dan diskusi material vulkanik (lava, abu, gas, piroklastik).", waktu:"25 menit"},
+      {tahap:"Penutup", isi:"Menyusun prosedur mitigasi bencana gempa bumi (saat, sebelum, sesudah). Diskusi peran BMKG dan BNPB. Refleksi.", waktu:"10 menit"}
+    ],
+    asesmen:["Analisis peta persebaran gempa & gunung berapi","Laporan simulasi erupsi gunung berapi","Prosedur mitigasi bencana gempa bumi"],
+    media:["Peta persebaran gempa & gunung berapi dunia (poster)","Bahan simulasi erupsi (botol, tanah liat, soda kue, cuka, pewarna)","Video erupsi gunung berapi"]
+  },
+  "6-3": {
+    title:"Lempeng Tektonik",
+    tujuan:"Peserta didik dapat menjelaskan teori lempeng tektonik, membedakan tiga jenis batas lempeng (konvergen, divergen, transform), mengaitkan pergerakan lempeng dengan fenomena geologis, serta menjelaskan posisi Indonesia di Cincin Api Pasifik.",
+    pemantik:"Benua Afrika dan Amerika Selatan seperti potongan puzzle yang bisa disambung. Kebetulan atau ada penjelasannya?",
+    model:"Inkuiri Terbimbing",
+    kegiatan:[
+      {tahap:"Pendahuluan", isi:"Tampilkan peta dunia & puzzle benua (cetak, gunting). Peserta didik mencoba menyusun benua-benua menjadi satu daratan (Pangea). Diskusi: Alfred Wegener & teori continental drift.", waktu:"15 menit"},
+      {tahap:"Inti – Simulasi Batas Lempeng", isi:"Dengan plastisin 2 warna di atas baki berisi air: simulasikan (1) Konvergen: tabrakan → gunung lipatan & palung; (2) Divergen: pemisahan → celah & kerak baru; (3) Transform: pergeseran horizontal → patahan. Dokumentasi foto tiap proses.", waktu:"30 menit"},
+      {tahap:"Inti – Kasus Indonesia", isi:"Analisis peta lempeng Indo-Australia, Eurasia, Pasifik yang bertemu di Indonesia. Identifikasi: di mana zona subduksi? Mengapa pantai selatan Jawa rawan tsunami?", waktu:"15 menit"},
+      {tahap:"Penutup", isi:"Presentasi singkat tiap kelompok tentang 1 jenis batas lempeng beserta contoh nyata di dunia. Rangkuman teori lempeng tektonik. Refleksi bab 6.", waktu:"10 menit"}
+    ],
+    asesmen:["Foto simulasi 3 jenis batas lempeng & keterangan","Analisis peta lempeng Indonesia","Tes uraian 3 soal lempeng tektonik"],
+    media:["Puzzle peta benua (cetak & gunting)","Plastisin 2 warna, baki plastik","Peta lempeng tektonik dunia & Indonesia","Foto/video pembentukan Himalaya (tabrakan India-Eurasia)"]
+  }
+};
+
+// ============================================================
+// SUB-BAB CONTENT — Bahan Ajar
+// ============================================================
+const bahanData = {
+  "1-1": {
+    title: "Mikroskop dan Penggunaannya",
+    isi: [
+      { judul:"A. Sejarah Singkat Mikroskop", teks:"Mikroskop ditemukan sekitar tahun 1590 oleh Zacharias Janssen. Antonie van Leeuwenhoek kemudian menyempurnakannya sehingga berhasil mengamati bakteri pertama kali pada 1670-an. Penemuan ini mengubah cara manusia memahami dunia kehidupan." },
+      { judul:"B. Jenis-Jenis Mikroskop", teks:"(1) Mikroskop Cahaya/Optik: menggunakan cahaya tampak dan lensa untuk memperbesar objek, perbesaran hingga 1.000×. (2) Mikroskop Elektron (SEM/TEM): menggunakan berkas elektron, perbesaran hingga 1.000.000×, dapat melihat organel sub-seluler. (3) Mikroskop Fluoresen: menggunakan cahaya fluoresen, digunakan dalam riset biologi molekuler." },
+      { judul:"C. Bagian-Bagian Mikroskop Cahaya", teks:"Lensa okuler: dekat mata, perbesaran 5× atau 10×. Lensa objektif: dekat preparat, tersedia 4×, 10×, 40×, 100× (oil immersion). Revolver: pemutar lensa objektif. Meja preparat: tempat meletakkan preparat dengan penjepit. Makrometer: sekrup kasar untuk fokus awal. Mikrometer: sekrup halus untuk fokus presisi. Kondensor: mengumpulkan cahaya ke preparat. Diafragma: mengatur intensitas cahaya. Cermin/lampu: sumber cahaya." },
+      { judul:"D. Cara Menghitung Perbesaran Total", teks:"Perbesaran total = Perbesaran okuler × Perbesaran objektif. Contoh: okuler 10× dan objektif 40× → perbesaran total = 10 × 40 = 400×. Artinya objek tampak 400 kali lebih besar dari ukuran aslinya." },
+      { judul:"E. Prosedur Penggunaan Mikroskop yang Benar", teks:"(1) Bawa mikroskop dengan dua tangan. (2) Putar revolver ke lensa objektif terkecil (4×). (3) Atur cermin/lampu. (4) Letakkan preparat di meja. (5) Naikkan meja dengan makrometer sambil melihat dari samping (jangan sampai memecahkan preparat). (6) Lihat dari okuler, gunakan makrometer untuk fokus kasar. (7) Perjelas dengan mikrometer. (8) Ganti ke perbesaran lebih besar jika diperlukan." }
+    ],
+    katakunci: ["mikroskop cahaya","lensa okuler","lensa objektif","perbesaran total","preparat","makrometer","mikrometer"]
+  },
+  "1-2": {
+    title: "Sel Hewan dan Sel Tumbuhan",
+    isi: [
+      { judul:"A. Sel sebagai Unit Dasar Kehidupan", teks:"Robert Hooke (1665) pertama kali mengamati sel dari irisan gabus dan menamakannya 'cell' (kamar kecil). Teori sel menyatakan: (1) semua makhluk hidup tersusun dari sel, (2) sel adalah unit struktural dan fungsional terkecil kehidupan, (3) sel berasal dari sel sebelumnya (Virchow, 1855)." },
+      { judul:"B. Organel Sel dan Fungsinya", teks:"Membran sel: pelindung, pengatur keluar-masuk zat secara selektif. Nukleus/Inti Sel: pusat pengendalian sel, mengandung DNA. Sitoplasma: cairan dalam sel, medium reaksi kimia. Mitokondria: respirasi seluler, menghasilkan ATP (energi). Ribosom: sintesis protein. Retikulum Endoplasma: jalur transportasi zat. Aparatus Golgi: mengemas dan mendistribusikan protein. Lisosom: mencerna partikel asing (hanya sel hewan)." },
+      { judul:"C. Organel Khusus Sel Tumbuhan", teks:"Dinding sel: tersusun dari selulosa, memberi bentuk dan perlindungan ekstra. Kloroplas: mengandung klorofil, tempat fotosintesis berlangsung, mengubah energi cahaya → energi kimia. Vakuola besar (vakuola sentral): menyimpan air, pigmen, dan limbah metabolisme. Plasmodesmata: saluran penghubung antar sel tumbuhan." },
+      { judul:"D. Perbedaan Sel Hewan dan Sel Tumbuhan", teks:"Sel tumbuhan memiliki: dinding sel (selulosa), kloroplas, vakuola besar sentral, plasmodesmata. Sel hewan memiliki: sentriol (untuk pembelahan sel), lisosom (lebih banyak), tidak memiliki dinding sel dan kloroplas. Keduanya memiliki: membran sel, nukleus, mitokondria, ribosom, RE, Golgi." }
+    ],
+    katakunci: ["organel sel","membran sel","nukleus","mitokondria","kloroplas","dinding sel","vakuola sentral"]
+  },
+  "1-3": {
+    title: "Spesialisasi Sel",
+    isi: [
+      { judul:"A. Pengertian Spesialisasi Sel", teks:"Spesialisasi sel adalah proses di mana sel berkembang memiliki bentuk, struktur, dan fungsi yang unik dan khusus. Pada organisme multiseluler, tidak semua sel sama — setiap sel berdiferensiasi untuk menjalankan tugas tertentu dengan sangat efisien." },
+      { judul:"B. Contoh Sel Terspesialisasi pada Hewan", teks:"(1) Eritrosit (sel darah merah): berbentuk bikonkaf, tidak berinti saat dewasa, mengandung hemoglobin untuk mengangkut O₂. (2) Neuron (sel saraf): memiliki akson panjang dan banyak dendrit untuk menghantarkan impuls listrik. (3) Sel otot: memiliki banyak mitokondria dan protein kontraktil (aktin & miosin). (4) Sel sperma: memiliki ekor (flagela) untuk bergerak dan kepala berisi DNA." },
+      { judul:"C. Contoh Sel Terspesialisasi pada Tumbuhan", teks:"(1) Sel mesofil palisade: mengandung banyak kloroplas, terletak di lapisan atas daun, fungsi utama fotosintesis. (2) Sel stomata (sel penjaga): mengatur buka-tutup stomata untuk pertukaran gas. (3) Sel rambut akar: memanjang untuk memperluas area penyerapan air dan mineral. (4) Sel xilem: dinding tebal berlignin, berfungsi mengangkut air dari akar ke daun." },
+      { judul:"D. Tingkatan Organisasi Kehidupan", teks:"Sel terspesialisasi → bergabung membentuk Jaringan (kumpulan sel sejenis dengan fungsi sama) → Organ (kumpulan jaringan berbeda dengan fungsi tertentu) → Sistem Organ (kumpulan organ bekerja sama) → Organisme (makhluk hidup utuh). Contoh: sel otot jantung → jaringan otot jantung → jantung → sistem peredaran darah → manusia." }
+    ],
+    katakunci: ["spesialisasi sel","diferensiasi","eritrosit","neuron","sel mesofil","tingkatan organisasi kehidupan","jaringan","organ"]
+  },
+  "2-1": {
+    title: "Sistem Pencernaan",
+    isi: [
+      { judul:"A. Jenis Pencernaan", teks:"Pencernaan Mekanis: pengubahan makanan secara fisik menjadi partikel lebih kecil tanpa mengubah komposisi kimianya. Terjadi di mulut (gigi) dan lambung (gerakan peristaltik). Pencernaan Kimiawi: pengubahan molekul kompleks menjadi molekul sederhana menggunakan enzim. Berlangsung di mulut (amilase), lambung (pepsin + HCl), dan usus halus (berbagai enzim pankreas)." },
+      { judul:"B. Organ Pencernaan dan Fungsinya", teks:"Mulut: gigi mencerna mekanis, amilase saliva mencerna amilum → maltosa. Kerongkongan: gerak peristaltik mendorong makanan ke lambung. Lambung: HCl membunuh kuman, pepsin mencerna protein → pepton, gerakan churning. Usus Halus (12 jari, jejunum, ileum): enzim pankreas (lipase, protease, amilase), empedu dari hati mengemulsikan lemak, vili & mikrovili menyerap nutrisi. Usus Besar: penyerapan air dan elektrolit, pembentukan feses. Rektum & Anus: penyimpanan dan pengeluaran feses." },
+      { judul:"C. Gangguan Sistem Pencernaan", teks:"Gastritis (maag): peradangan dinding lambung akibat asam berlebih. Diare: feses encer akibat infeksi atau gangguan penyerapan air. Konstipasi: feses keras akibat kurang serat/air. Apendisitis: radang usus buntu. Hepatitis: peradangan hati akibat virus, mengganggu produksi empedu. Pencegahan: konsumsi serat cukup, minum air 8 gelas/hari, makan teratur." }
+    ],
+    katakunci: ["pencernaan mekanis","pencernaan kimiawi","enzim","amilase","pepsin","vili usus","peristaltik"]
+  },
+  "2-2": {
+    title: "Sistem Peredaran Darah",
+    isi: [
+      { judul:"A. Komponen Darah", teks:"Plasma darah (55%): cairan kuning pucat, mengandung air, protein (albumin, fibrinogen), glukosa, hormon, CO₂, limbah metabolisme. Eritrosit (sel darah merah): bikonkaf, tidak berinti, mengandung hemoglobin (Hb) untuk mengikat O₂. Leukosit (sel darah putih): sistem imun, melawan infeksi. Trombosit (keping darah): pembekuan darah saat terjadi luka." },
+      { judul:"B. Peredaran Darah Besar dan Kecil", teks:"Peredaran darah kecil (Pulmonalis): Jantung kanan (ventrikel kanan) → arteri pulmonalis → paru-paru (pertukaran CO₂↔O₂) → vena pulmonalis → jantung kiri (atrium kiri). Peredaran darah besar (Sistemik): Jantung kiri (ventrikel kiri) → aorta → seluruh tubuh (melepas O₂, mengambil CO₂) → vena kava → jantung kanan (atrium kanan). Jantung memiliki 4 ruang: 2 atrium (penerima) & 2 ventrikel (pemompa)." },
+      { judul:"C. Pembuluh Darah", teks:"Arteri: membawa darah dari jantung, dinding tebal & elastis, tekanan tinggi. Vena: membawa darah ke jantung, dinding tipis, memiliki katup agar darah tidak berbalik. Kapiler: pembuluh terkecil, hanya 1 sel tebal, tempat pertukaran O₂, CO₂, dan nutrisi dengan sel tubuh. Tekanan darah normal: 120/80 mmHg (sistol/diastol)." }
+    ],
+    katakunci: ["plasma darah","eritrosit","hemoglobin","leukosit","trombosit","peredaran darah besar","peredaran darah kecil","arteri","vena","kapiler"]
+  },
+  "2-3": {
+    title: "Sistem Pernapasan",
+    isi: [
+      { judul:"A. Organ Pernapasan", teks:"Hidung: menyaring (rambut hidung), menghangatkan, dan melembapkan udara. Faring & Laring: saluran udara menuju trakea, laring mengandung pita suara. Trakea: pipa bergelang tulang rawan, dilapisi silia untuk menyapu kotoran ke atas. Bronkus & Bronkiolus: percabangan trakea menuju tiap paru-paru, bronkiolus berakhir di alveolus. Alveolus: kantung udara kecil berdinding sangat tipis (1 sel), dikelilingi kapiler darah, tempat pertukaran O₂ dan CO₂." },
+      { judul:"B. Mekanisme Pernapasan", teks:"Inspirasi (menghirup): diafragma berkontraksi (turun) + otot antartulang rusuk berkontraksi (tulang rusuk naik) → volume rongga dada membesar → tekanan udara dalam paru-paru turun → udara masuk. Ekspirasi (menghembuskan): diafragma & otot antartulang rusuk relaksasi → volume rongga dada mengecil → tekanan meningkat → udara keluar." },
+      { judul:"C. Volume Udara Pernapasan", teks:"Volume tidal: ±500 mL, udara yang dihirup/dihembuskan saat bernapas normal. Volume cadangan inspirasi: ±1500 mL, tambahan udara saat menarik napas maksimal. Volume cadangan ekspirasi: ±1500 mL, tambahan udara saat menghembuskan napas maksimal. Volume residu: ±1000 mL, udara yang selalu tersisa di paru-paru. Kapasitas vital paru-paru = tidal + cadangan inspirasi + cadangan ekspirasi ≈ 3500 mL." }
+    ],
+    katakunci: ["alveolus","diafragma","inspirasi","ekspirasi","volume tidal","kapasitas vital paru-paru","pertukaran gas","trakea","bronkus"]
+  },
+  "2-4": {
+    title: "Sistem Ekskresi",
+    isi: [
+      { judul:"A. Organ Ekskresi dan Zat yang Dikeluarkan", teks:"Ginjal: mengeluarkan urin (air, urea, garam mineral berlebih, zat sisa nitrogen). Paru-paru: mengeluarkan CO₂ dan uap air. Kulit: mengeluarkan keringat (air, garam, sedikit urea) melalui kelenjar keringat. Hati: mengeluarkan empedu (dari pemecahan eritrosit tua/bilirubin) dan menetralkan racun." },
+      { judul:"B. Proses Pembentukan Urin di Ginjal", teks:"Ginjal tersusun dari sekitar 1 juta nefron. Proses berlangsung dalam 3 tahap: (1) Filtrasi (di Glomerulus–Kapsul Bowman): darah disaring tekanan tinggi → filtrat glomerulus (urin primer) mengandung glukosa, asam amino, air, garam, urea. (2) Reabsorpsi (di Tubulus Proksimal, Ansa Henle, Tubulus Distal): zat berguna (glukosa, asam amino, air, garam tertentu) diserap kembali ke darah. (3) Augmentasi (di Tubulus Distal–Tubulus Kolektivus): penambahan zat sisa dari darah ke filtrat → urin sekunder/urin sesungguhnya → menuju pelvis ginjal → ureter → kandung kemih → uretra." },
+      { judul:"C. Gangguan Sistem Ekskresi", teks:"Batu ginjal: kristal kalsium/oksalat mengendap di ginjal, sangat nyeri. Diabetes insipidus: ginjal gagal mereabsorpsi air, urin sangat banyak dan encer. Albuminuria: protein (albumin) bocor ke urin karena kerusakan glomerulus. Hepatitis: gangguan hati → bilirubin menumpuk di darah → kulit dan mata menguning (jaundice). Pencegahan: minum air cukup, kurangi konsumsi garam berlebih." }
+    ],
+    katakunci: ["nefron","filtrasi","reabsorpsi","augmentasi","glomerulus","urin primer","urin sekunder","kelenjar keringat","empedu"]
+  },
+  "3-1": {
+    title: "Usaha dan Energi",
+    isi: [
+      { judul:"A. Konsep Usaha dalam Fisika", teks:"Usaha (W) terjadi jika gaya (F) menyebabkan perpindahan (s) pada arah gaya. Rumus: W = F × s (satuan: Joule = N·m). Syarat terjadinya usaha: ada gaya, ada perpindahan, dan komponen gaya searah perpindahan. Jika mendorong dinding tanpa bergerak → usaha = 0 (walau lelah secara biologis). Usaha bernilai positif jika gaya searah perpindahan, negatif jika berlawanan." },
+      { judul:"B. Energi Kinetik dan Potensial", teks:"Energi Kinetik (Ek): energi yang dimiliki benda karena geraknya. Ek = ½ × m × v² (m dalam kg, v dalam m/s, Ek dalam Joule). Makin cepat bergerak → Ek makin besar. Energi Potensial Gravitasi (Ep): energi karena posisi benda di ketinggian. Ep = m × g × h (g = 10 m/s², h dalam meter). Energi Mekanik (Em): Em = Ek + Ep." },
+      { judul:"C. Hukum Kekekalan Energi", teks:"Energi tidak dapat diciptakan atau dimusnahkan; energi hanya dapat berubah dari satu bentuk ke bentuk lain. Contoh: bola jatuh bebas: Ep → Ek (saat jatuh Ep berkurang, Ek bertambah). Saat menyentuh tanah, energi mekanik berubah menjadi panas dan bunyi. Total energi sistem tetap konstan (jika tidak ada gesekan): Em₁ = Em₂." },
+      { judul:"D. Daya", teks:"Daya (P) adalah besaran usaha per satuan waktu: P = W/t (satuan: Watt = J/s). Makin besar daya, makin cepat usaha dilakukan. Contoh: mesin 1000 W dapat melakukan usaha 1000 J setiap detiknya. Efisiensi mesin: η = (W berguna / W total) × 100%." }
+    ],
+    katakunci: ["usaha","energi kinetik","energi potensial","energi mekanik","hukum kekekalan energi","daya","joule","watt"]
+  },
+  "3-2": {
+    title: "Pesawat Sederhana",
+    isi: [
+      { judul:"A. Konsep Keuntungan Mekanis", teks:"Pesawat sederhana membantu melakukan usaha yang sama dengan gaya yang lebih kecil (atau arah yang lebih mudah). Keuntungan Mekanis (KM) = Gaya Beban (Fb) / Gaya Kuasa (Fk). KM > 1 artinya gaya kuasa lebih kecil dari gaya beban → pekerjaan lebih mudah. Ingat: pesawat sederhana tidak menghemat usaha total, hanya mengubah besar atau arah gaya." },
+      { judul:"B. Tuas (Pengungkit)", teks:"Tiga golongan tuas berdasarkan posisi titik tumpu (T), beban (B), dan kuasa (K): Golongan I: T di tengah (T antara B dan K). Contoh: gunting, jungkat-jungkit, linggis. KM = Lk/Lb. Golongan II: B di tengah. Contoh: gerobak roda satu, pembuka botol, pemecah kemiri. KM > 1 selalu. Golongan III: K di tengah. Contoh: pinset, sekop, alat pancing. KM < 1 (memperbesar jarak/kecepatan)." },
+      { judul:"C. Katrol, Bidang Miring, dan Roda–Poros", teks:"Katrol Tetap: hanya mengubah arah gaya, KM = 1. Contoh: sumur timba. Katrol Bebas: KM = 2. Katrol Majemuk: KM = jumlah tali penopang beban. Bidang Miring: KM = panjang bidang miring (s) / tinggi (h). Contoh: tangga, ulir sekrup, pisau. Roda dan Poros: KM = R/r (R = jari-jari roda, r = jari-jari poros). Contoh: kemudi kapal, kunci roda, obeng." }
+    ],
+    katakunci: ["keuntungan mekanis","tuas","titik tumpu","katrol","bidang miring","roda dan poros","golongan tuas"]
+  },
+  "4-1": {
+    title: "Getaran dan Gelombang",
+    isi: [
+      { judul:"A. Getaran", teks:"Getaran adalah gerak bolak-balik secara periodik di sekitar titik kesetimbangan. Amplitudo (A): simpangan maksimum dari titik kesetimbangan (satuan: meter). Periode (T): waktu untuk satu getaran penuh (satuan: sekon/s). Frekuensi (f): jumlah getaran per detik (satuan: Hz). Hubungan: f = 1/T atau T = 1/f. Pada bandul: T = 2π√(L/g), artinya periode hanya bergantung pada panjang tali, bukan massa." },
+      { judul:"B. Gelombang: Pengertian dan Jenis", teks:"Gelombang adalah rambatan energi tanpa diikuti perpindahan materi secara permanen. Gelombang Transversal: arah getaran tegak lurus (⊥) arah rambat. Bagian: puncak (krista) dan lembah (trouf). Contoh: gelombang air, cahaya, gelombang tali. Gelombang Longitudinal: arah getaran sejajar (∥) arah rambat. Bagian: rapatan dan renggangan. Contoh: gelombang bunyi, gelombang pada pegas." },
+      { judul:"C. Besaran Gelombang", teks:"Panjang gelombang (λ): jarak antara dua titik yang memiliki fase sama (puncak ke puncak / rapatan ke rapatan). Satuan: meter. Cepat rambat gelombang (v): v = λ × f = λ/T. Contoh: jika frekuensi gelombang air 2 Hz dan panjang gelombang 0,5 m, maka v = 0,5 × 2 = 1 m/s. Gelombang bunyi di udara (20°C) ≈ 340 m/s. Cahaya di vakum = 3×10⁸ m/s." }
+    ],
+    katakunci: ["amplitudo","periode","frekuensi","gelombang transversal","gelombang longitudinal","panjang gelombang","cepat rambat gelombang"]
+  },
+  "4-2": {
+    title: "Alat Optik",
+    isi: [
+      { judul:"A. Sifat-Sifat Cahaya", teks:"(1) Merambat lurus: bayangan terbentuk karena cahaya tidak dapat membelok melewati benda padat. (2) Dapat dipantulkan: hukum pemantulan → sudut datang = sudut pantul (Snellius). Pemantulan teratur (pada cermin) dan baur (pada permukaan kasar). (3) Dapat dibiaskan: cahaya membelok saat memasuki medium berbeda kerapatan. Mendekati normal saat masuk medium lebih rapat. (4) Dapat mengalami dispersi: penguraian cahaya putih menjadi spektrum warna (merah–jingga–kuning–hijau–biru–nila–ungu)." },
+      { judul:"B. Lensa Cembung dan Cekung", teks:"Lensa Cembung (konvergen): mengumpulkan sinar, titik fokus nyata. Bayangan bergantung pada jarak benda: s>2F → nyata, terbalik, diperkecil (kamera). F<s<2F → nyata, terbalik, diperbesar (proyektor). s<F → maya, tegak, diperbesar (lup). Lensa Cekung (divergen): menyebarkan sinar, titik fokus maya. Selalu menghasilkan bayangan maya, tegak, diperkecil. Rumus lensa: 1/f = 1/s + 1/s'. Perbesaran: m = s'/s." },
+      { judul:"C. Alat Optik dan Prinsipnya", teks:"Kamera: lensa cembung membentuk bayangan nyata, terbalik, diperkecil di film/sensor. Lup (kaca pembesar): lensa cembung dengan mata berakomodasi. M = Sn/f (Sn = 25 cm). Mikroskop cahaya: dua lensa cembung; objektif (f pendek) → bayangan nyata diperbesar; okuler (lup) → diperbesar lagi. M_total = M_ob × M_ok. Teleskop bintang: lensa objektif besar (diameter besar, f panjang) + okuler (f pendek)." }
+    ],
+    katakunci: ["pemantulan","pembiasan","dispersi","lensa cembung","lensa cekung","titik fokus","lup","kamera","mikroskop","teleskop"]
+  },
+  "4-3": {
+    title: "Indra Penglihatan dan Pendengaran",
+    isi: [
+      { judul:"A. Struktur dan Mekanisme Penglihatan", teks:"Cahaya masuk → Kornea (membiaskan) → Pupil (mengatur intensitas cahaya; melebar di gelap, menyempit di terang) → Lensa (membiaskan & berakomodasi) → Retina (menangkap bayangan). Di retina: sel kerucut (warna, aktif di cahaya terang) dan sel batang (hitam-putih, aktif di cahaya redup). Impuls diteruskan ke otak melalui saraf optik." },
+      { judul:"B. Gangguan Penglihatan dan Koreksinya", teks:"Miopi (rabun jauh): bayangan jatuh di depan retina, titik jauh terlalu dekat. Koreksi: lensa cekung (−). Hipermetropi (rabun dekat): bayangan jatuh di belakang retina, titik dekat terlalu jauh. Koreksi: lensa cembung (+). Presbiopi (mata tua): lensa mata kehilangan elastisitas, gangguan melihat dekat DAN jauh. Koreksi: kacamata bifokal. Astigmatis: kornea tidak rata, bayangan buram. Koreksi: lensa silindris." },
+      { judul:"C. Struktur dan Mekanisme Pendengaran", teks:"Gelombang bunyi → Daun telinga (mengumpulkan) → Liang telinga → Gendang telinga/membran timpani (bergetar) → Tulang pendengaran: martil → landasan → sanggurdi (memperkuat getaran) → Jendela oval → Koklea (rumah siput): cairan di dalamnya bergetar, sel rambut mengubah getaran → impuls listrik → Saraf auditori → Korteks pendengaran di otak. Rentang frekuensi manusia: 20 Hz – 20.000 Hz. Kerusakan sel rambut bersifat permanen (tuli saraf), penyebab utama: kebisingan berkepanjangan." }
+    ],
+    katakunci: ["retina","sel kerucut","sel batang","akomodasi lensa mata","miopi","hipermetropi","koklea","membran timpani","tulang pendengaran","sel rambut"]
+  },
+  "5-1": {
+    title: "Zat Aditif dan Adiktif",
+    isi: [
+      { judul:"A. Jenis Zat Aditif pada Makanan", teks:"Zat aditif adalah bahan tambahan pangan yang sengaja ditambahkan untuk tujuan teknologi. Pewarna: memberi/memperbaiki warna. Alami: kurkumin (kuning dari kunyit), klorofil (hijau dari daun), antosianin (ungu dari ubi). Sintetis: tartrazin (kuning), eritrosin (merah), brilliant blue. Pengawet: menghambat pertumbuhan mikroba. Alami: garam, gula, cuka. Sintetis: natrium benzoat, kalium sorbat. Pemanis: alami (gula, madu); sintetis (sakarin, aspartam, siklamat). Penyedap: MSG (monosodium glutamat), asam sitrat. Antioksidan: mencegah ketengikan." },
+      { judul:"B. Dampak Penggunaan Berlebihan", teks:"Zat aditif sintetis dalam batas ADI (Acceptable Daily Intake) dianggap aman oleh BPOM. Namun konsumsi berlebihan dapat: pewarna tartrazin → gangguan perilaku pada anak (hiperaktif). Siklamat → diduga karsinogenik pada dosis tinggi. MSG berlebih → 'Chinese Restaurant Syndrome' (pusing, berkeringat). Selalu cek label BPOM dan pilih produk dengan zat aditif minimal." },
+      { judul:"C. Zat Adiktif dan Dampaknya", teks:"Zat adiktif menyebabkan ketergantungan fisik dan/atau psikis. Nikotin (rokok): merangsang sistem saraf, meningkatkan denyut jantung, kanker paru-paru, emfisema. Alkohol (etanol): menekan sistem saraf pusat, kerusakan hati (sirosis), kecanduan. Kafein: menstimulasi sistem saraf, dosis tinggi menyebabkan jantung berdebar. Narkotika (heroin, morfin, kokain): ketergantungan sangat berat, overdosis menyebabkan kematian. Psikotropika (ekstasi, sabu-sabu): merusak sel otak secara permanen." }
+    ],
+    katakunci: ["zat aditif","pewarna alami","pewarna sintetis","pengawet","pemanis","MSG","zat adiktif","nikotin","ADI","BPOM"]
+  },
+  "5-2": {
+    title: "Unsur dan Senyawa",
+    isi: [
+      { judul:"A. Unsur: Zat Tunggal Tak Terurai", teks:"Unsur adalah zat murni yang tidak dapat diuraikan lagi menjadi zat yang lebih sederhana melalui reaksi kimia biasa. Saat ini dikenal 118 unsur dalam tabel periodik. Lambang unsur ditulis 1–2 huruf, huruf pertama kapital. Logam (kiri tabel periodik): keras, mengkilap, konduktor. Contoh: Fe (Besi), Au (Emas), Al (Aluminium), Cu (Tembaga), Na (Natrium). Nonlogam (kanan tabel periodik): rapuh, tidak mengkilap, isolator. Contoh: O (Oksigen), C (Karbon), S (Belerang), H (Hidrogen). Metaloid: sifat antara logam dan nonlogam. Contoh: Si (Silikon)." },
+      { judul:"B. Senyawa: Gabungan Unsur dengan Perbandingan Tetap", teks:"Senyawa terbentuk dari dua unsur atau lebih yang bergabung secara kimia dengan perbandingan massa yang tetap. Sifat senyawa berbeda dari unsur-unsur penyusunnya. Contoh penting: H₂O (air): H dan O adalah gas, tapi H₂O adalah cairan. NaCl (garam dapur): Na adalah logam reaktif + Cl adalah gas beracun → garam yang aman. CO₂ (karbon dioksida): C (padat) + O₂ (gas) → gas sisa pernapasan. C₆H₁₂O₆ (glukosa): sumber energi utama sel. Rumus kimia menunjukkan jenis unsur dan jumlah atomnya." },
+      { judul:"C. Hukum Kekekalan Massa (Lavoisier)", teks:"Massa zat sebelum dan sesudah reaksi kimia adalah sama. Contoh: 2H₂ + O₂ → 2H₂O. Massa 4 g hidrogen + 32 g oksigen → 36 g air. Tidak ada yang hilang! Hukum ini menunjukkan bahwa atom tidak bisa diciptakan atau dimusnahkan dalam reaksi kimia, hanya disusun ulang." }
+    ],
+    katakunci: ["unsur","logam","nonlogam","lambang unsur","senyawa","rumus kimia","perbandingan tetap","hukum kekekalan massa","tabel periodik"]
+  },
+  "5-3": {
+    title: "Campuran",
+    isi: [
+      { judul:"A. Ciri-Ciri Campuran", teks:"Campuran adalah gabungan dua zat atau lebih yang tidak bereaksi secara kimia. Ciri-ciri: perbandingan komponen tidak tetap, masing-masing komponen masih mempertahankan sifatnya, dapat dipisahkan secara fisik. Campuran Homogen (Larutan): komposisi seragam di seluruh bagiannya, tidak dapat dibedakan komponen-komponennya. Contoh: larutan gula, larutan garam, sirup, udara. Campuran Heterogen: komposisi tidak seragam, komponen terlihat/terbedakan. Koloid: partikel 1–1000 nm (contoh: susu, mayones, gelatin, asap, awan). Suspensi: partikel >1000 nm, mengendap jika didiamkan (contoh: air + pasir, jus jeruk dengan ampas)." },
+      { judul:"B. Metode Pemisahan Campuran", teks:"Filtrasi: memisahkan padatan dari cairan menggunakan kertas saring. Contoh: menyaring santan, pengolahan air. Evaporasi: menguapkan pelarut untuk mendapatkan zat terlarut. Contoh: pembuatan garam dari air laut, kristalisasi gula. Distilasi: memisahkan campuran berdasarkan perbedaan titik didih dengan pemanasan bertahap. Contoh: penyulingan minyak bumi, pembuatan air suling. Kromatografi: memisahkan zat berdasarkan perbedaan kecepatan rambat dalam medium. Contoh: pemisahan pigmen tumbuhan, identifikasi tinta. Sentrifugasi: pemisahan dengan gaya sentrifugal (berputar cepat). Contoh: laboratorium medis (memisahkan plasma & sel darah). Sublimasi: memisahkan zat yang dapat menyublim (padat→gas). Contoh: memurnikan kamper dari kotoran." },
+      { judul:"C. Aplikasi Pemisahan Campuran", teks:"Pengolahan air minum: koagulasi (tawas) → flokulasi → sedimentasi → filtrasi → klorinasi. Pengolahan minyak bumi: distilasi fraksional menghasilkan LPG, bensin, kerosin, solar, oli, aspal. Pembuatan garam industri: evaporasi air laut + rekristalisasi. Hemodialisis (cuci darah): prinsip filtrasi untuk menggantikan fungsi ginjal yang rusak." }
+    ],
+    katakunci: ["campuran homogen","larutan","koloid","suspensi","filtrasi","evaporasi","distilasi","kromatografi","sentrifugasi","pemisahan campuran"]
+  },
+  "6-1": {
+    title: "Lapisan Bumi",
+    isi: [
+      { judul:"A. Struktur Lapisan Bumi", teks:"Bumi tersusun dari 4 lapisan konsentris: (1) Kerak Bumi (Litosfer): lapisan terluar, setebal 5–70 km. Kerak samudra (5–10 km, padat, basa) dan kerak benua (30–70 km, lebih tebal, asam). Mengandung O, Si, Al, Fe, Ca, Na, K, Mg. (2) Mantel Bumi: lapisan terbesar, tebal ±2900 km. Bagian atas (litosferi: padat) dan astenosfer (semi-cair, mengalir lambat). (3) Inti Luar: cair, tebal ±2200 km, kaya besi-nikel cair, menghasilkan medan magnet bumi. (4) Inti Dalam: padat meski sangat panas (±6000°C) karena tekanan sangat tinggi, radius ±1200 km." },
+      { judul:"B. Cara Mengetahui Isi Bumi: Gelombang Seismik", teks:"Manusia belum pernah mengebor sampai mantel, apalagi inti bumi (kedalaman terbesar pengeboran ±12 km). Pengetahuan tentang lapisan bumi diperoleh dari analisis gelombang seismik (gelombang gempa). Gelombang P (primer): dapat merambat di padatan dan cairan. Gelombang S (sekunder): hanya merambat di padatan. Fakta: gelombang S tidak terdeteksi di sisi berlawanan Bumi setelah melewati inti → bukti inti luar bersifat cair." },
+      { judul:"C. Litosfer dan Lempeng Tektonik", teks:"Litosfer (kerak + mantel atas yang kaku) terpecah menjadi lempeng-lempeng tektonik yang bergerak di atas astenosfer. Ada ±15 lempeng besar di dunia. Pergerakan lempeng sangat lambat (2–10 cm/tahun), namun dalam jutaan tahun menghasilkan pembentukan pegunungan, lautan baru, dan rekahan benua. Sumber panas penggerak lempeng: arus konveksi di mantel dari peluruhan unsur radioaktif." }
+    ],
+    katakunci: ["kerak bumi","mantel bumi","inti bumi","astenosfer","litosfer","gelombang seismik","gelombang P","gelombang S","lempeng tektonik"]
+  },
+  "6-2": {
+    title: "Gempa Bumi dan Gunung Berapi",
+    isi: [
+      { judul:"A. Gempa Bumi: Penyebab dan Jenis", teks:"Gempa bumi adalah getaran bumi akibat pelepasan energi dari dalam bumi secara tiba-tiba. Hiposentrum/fokus: titik pusat gempa di dalam bumi. Episentrum: titik di permukaan bumi tepat di atas hiposentrum. Jenis berdasarkan penyebab: (1) Gempa Tektonik: akibat pergerakan lempeng, paling sering dan merusak. (2) Gempa Vulkanik: akibat aktivitas magma di gunung berapi. (3) Gempa Runtuhan: akibat runtuhnya gua/tambang bawah tanah. Kekuatan diukur dengan Magnitudo Momen (Mw), alat ukur: seismograf." },
+      { judul:"B. Tsunami: Akibat Gempa di Bawah Laut", teks:"Tsunami terjadi saat gempa tektonik besar (M>7) dengan hiposentrum dangkal di bawah laut menyebabkan pergeseran vertikal dasar laut. Gelombang tsunami: kecepatan di laut dalam ±800 km/jam (seperti pesawat terbang) namun tinggi hanya 1–2 m, tidak terasa di kapal. Saat mencapai pantai dangkal: kecepatan turun drastis, ketinggian melonjak hingga 30 m. Sistem peringatan dini: DART buoys, sensor seismik, sirine pantai." },
+      { judul:"C. Gunung Berapi: Proses dan Material Erupsi", teks:"Gunung berapi terbentuk di zona subduksi (lempeng samudra menunjam → meleleh → magma naik) dan di hot spots (misalnya Hawaii). Material erupsi: Lava: magma yang keluar ke permukaan. Abu vulkanik: partikel halus silika, menyebar jauh. Gas vulkanik: SO₂, CO₂, H₂S (berbahaya). Piroklastik (awan panas): campuran gas + abu + batu, suhu >400°C, bergerak >100 km/jam → paling mematikan. Lahar: campuran material vulkanik + air hujan yang mengalir di lereng." }
+    ],
+    katakunci: ["hiposentrum","episentrum","seismograf","magnitudo","tsunami","zona subduksi","lava","abu vulkanik","piroklastik","lahar","mitigasi bencana"]
+  },
+  "6-3": {
+    title: "Lempeng Tektonik",
+    isi: [
+      { judul:"A. Teori Lempeng Tektonik: Sejarah", teks:"Alfred Wegener (1912) mengusulkan teori 'Pergeseran Benua' (Continental Drift): semua benua dahulu menyatu dalam satu superbenua Pangea yang kemudian terpecah ±175 juta tahun lalu. Bukti: kesamaan bentuk garis pantai Afrika-Amerika Selatan, fosil identik di benua berbeda (Glossopteris), batuan dan formasi geologi yang cocok. Teori Lempeng Tektonik (1960-an) memperkuat ini dengan mekanisme: arus konveksi mantel menggerakkan lempeng." },
+      { judul:"B. Tiga Jenis Batas Lempeng", teks:"(1) Batas Konvergen (lempeng saling mendekat): Subduksi (samudra vs benua): lempeng samudra lebih padat menunjam ke bawah lempeng benua → palung laut, gunung berapi, gempa. Contoh: Palung Jawa (Indo-Australia menunjam Eurasia). Kolisi (benua vs benua): kedua lempeng terlipat → pegunungan lipatan. Contoh: Pegunungan Himalaya (India-Eurasia). (2) Batas Divergen (lempeng saling menjauh): kerak baru terbentuk dari magma yang naik, punggung laut tengah. Contoh: Mid-Atlantic Ridge. (3) Batas Transform (lempeng bergeser horizontal): tidak ada pembuatan atau penghancuran kerak, menghasilkan patahan besar. Contoh: Patahan San Andreas (California)." },
+      { judul:"C. Indonesia di Pertemuan Tiga Lempeng", teks:"Indonesia terletak di pertemuan 3 lempeng besar: Lempeng Indo-Australia (dari selatan), Lempeng Eurasia (dari utara), Lempeng Pasifik (dari timur). Konsekuensinya: Indonesia memiliki 127 gunung berapi aktif (terbanyak di dunia), berada di Cincin Api Pasifik (Ring of Fire), sangat rawan gempa bumi dan tsunami. Manfaatnya: tanah subur dari abu vulkanik, potensi energi panas bumi (geothermal) yang sangat besar." }
+    ],
+    katakunci: ["Pangea","continental drift","Wegener","batas konvergen","subduksi","batas divergen","batas transform","Ring of Fire","Cincin Api Pasifik","Himalaya","Palung Jawa"]
+  }
+};
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getVal(id){ return document.getElementById(id)?.value || ''; }
+
+function docHeader(id){
+  return `<div class="doc-header-bar" id="${id}-header">
+    <div class="doc-logo-box">⚗<span>IPA SMP</span></div>
+    <div class="doc-school-info">
+      <div class="doc-school-name" id="${id}-sekolah">${getVal('f-sekolah')}</div>
+      <div class="doc-school-meta">Ilmu Pengetahuan Alam · Kelas VIII · Kurikulum Merdeka · T.P. <span id="${id}-tahun">${getVal('f-tahun')}</span></div>
+    </div>
+  </div>`;
+}
+
+function docMeta(id, bab, subbabLabel){
+  const d = babData[bab];
+  const babLabel = `Bab ${bab} – ${d.title}`;
+  return `<div class="doc-meta-grid">
+    <div class="doc-meta-item"><span class="doc-meta-label">Mata Pelajaran</span><span class="doc-meta-value">: IPA</span></div>
+    <div class="doc-meta-item"><span class="doc-meta-label">Kelas / Semester</span><span class="doc-meta-value">: ${d.kelas}</span></div>
+    <div class="doc-meta-item"><span class="doc-meta-label">Bab</span><span class="doc-meta-value">: ${babLabel}</span></div>
+    <div class="doc-meta-item"><span class="doc-meta-label">Sub Bab</span><span class="doc-meta-value">: ${subbabLabel || '–'}</span></div>
+    <div class="doc-meta-item"><span class="doc-meta-label">Guru</span><span class="doc-meta-value" id="${id}-guru">: ${getVal('f-guru')}</span></div>
+    <div class="doc-meta-item"><span class="doc-meta-label">Tahun Pelajaran</span><span class="doc-meta-value" id="${id}-thmeta">: ${getVal('f-tahun')}</span></div>
+  </div>`;
+}
+
+function docSignature(id){
+  const today = new Date();
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const dateStr = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+  return `<div class="doc-signature">
+    <div class="sig-grid">
+      <div class="sig-box">
+        <div class="sig-city-date">Mengetahui,</div>
+        <div class="sig-role">Kepala Sekolah</div>
+        <div><span class="sig-name" id="${id}-kepsek-name">${getVal('f-kepsek')}</span></div>
+        <div class="sig-nip" id="${id}-kepsek-nip">NIP. ${getVal('f-nip-kepsek')}</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-city-date" id="${id}-date">......., ${dateStr}</div>
+        <div class="sig-role">Guru Mata Pelajaran IPA</div>
+        <div><span class="sig-name" id="${id}-guru-name">${getVal('f-guru')}</span></div>
+        <div class="sig-nip" id="${id}-guru-nip">NIP. ${getVal('f-nip-guru')}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// CONTENT GENERATORS
+// ============================================================
+const contentGenerators = {
+
+  cp: (bab) => {
+    const cpMap = {
+      1:"Peserta didik mampu menjelaskan struktur sel sebagai unit terkecil makhluk hidup, mengidentifikasi organel sel dan fungsinya, serta membedakan sel hewan dan sel tumbuhan melalui pengamatan menggunakan mikroskop.",
+      2:"Peserta didik mampu mendeskripsikan sistem organ pada manusia (pencernaan, peredaran darah, pernapasan, dan ekskresi), menganalisis keterkaitan antara struktur organ dengan fungsinya, serta menghubungkan gangguan sistem organ dengan pola hidup sehat.",
+      3:"Peserta didik mampu menjelaskan konsep usaha dan energi dalam kehidupan sehari-hari, mengidentifikasi jenis-jenis pesawat sederhana, serta menganalisis keuntungan mekanis penggunaan pesawat sederhana.",
+      4:"Peserta didik mampu menganalisis konsep getaran dan gelombang, menjelaskan sifat-sifat cahaya, mendeskripsikan cara kerja alat optik, serta mengaitkan mekanisme indra penglihatan dan pendengaran dengan konsep gelombang.",
+      5:"Peserta didik mampu mengklasifikasikan materi ke dalam unsur, senyawa, dan campuran; membedakan jenis campuran; mengidentifikasi zat aditif dan adiktif; serta mengevaluasi dampak penggunaan zat adiktif bagi kesehatan.",
+      6:"Peserta didik mampu mendeskripsikan lapisan-lapisan bumi, menjelaskan proses gempa bumi dan gunung berapi akibat pergerakan lempeng tektonik, serta menganalisis upaya mitigasi bencana geologi."
+    };
+    const d = babData[bab];
+    return `${docHeader('doc')}
+      <div class="doc-title-section">
+        <div class="doc-type-badge">CAPAIAN PEMBELAJARAN (CP)</div>
+        <div class="doc-main-title">Bab ${bab}: ${d.title}</div>
+        <div class="doc-sub-title">${d.subBab.map(s=>s.label).join(' · ')}</div>
+      </div>
+      ${docMeta('doc', bab, 'Seluruh Sub Bab')}
+      <div class="doc-section">
+        <div class="doc-section-title">A. Fase dan Elemen CP</div>
+        <table class="doc-table">
+          <tr><th>Komponen</th><th>Keterangan</th></tr>
+          <tr><td>Fase</td><td>Fase D (Kelas VII–IX)</td></tr>
+          <tr><td>Mata Pelajaran</td><td>Ilmu Pengetahuan Alam (IPA)</td></tr>
+          <tr><td>Kelas</td><td>VIII (Delapan)</td></tr>
+          <tr><td>Elemen</td><td>Pemahaman IPA &amp; Keterampilan Proses</td></tr>
+          <tr><td>Alokasi Waktu</td><td>${d.jam}</td></tr>
+        </table>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">B. Rumusan Capaian Pembelajaran</div>
+        <p class="doc-text">${cpMap[bab]}</p>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">C. Lingkup Sub Bab</div>
+        <ul class="doc-list">${d.subBab.map(s=>`<li>${s.label} (${s.jam})</li>`).join('')}</ul>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">D. Dimensi Profil Pelajar Pancasila</div>
+        <ul class="doc-list">
+          <li><strong>Bernalar Kritis</strong> – Menganalisis informasi sains secara sistematis</li>
+          <li><strong>Mandiri</strong> – Mengembangkan kemampuan belajar mandiri yang bertanggung jawab</li>
+          <li><strong>Bergotong Royong</strong> – Berkolaborasi dalam penyelidikan ilmiah</li>
+          <li><strong>Kreatif</strong> – Menghasilkan produk sains yang inovatif dan kontekstual</li>
+        </ul>
+      </div>
+      ${docSignature('doc')}`;
+  },
+
+  tp: (bab) => {
+    const tpMap = {
+      1:["Menjelaskan bagian-bagian mikroskop dan cara penggunaannya dengan benar (C2)","Mengidentifikasi organel sel hewan dan sel tumbuhan beserta fungsinya (C2)","Membedakan sel hewan dan sel tumbuhan berdasarkan struktur khasnya (C4)","Menjelaskan konsep spesialisasi sel dan tingkatan organisasi kehidupan (C3)"],
+      2:["Mendeskripsikan proses pencernaan mekanis dan kimiawi pada sistem pencernaan (C2)","Menganalisis mekanisme peredaran darah besar dan kecil beserta organ-organnya (C4)","Menjelaskan mekanisme inspirasi dan ekspirasi pada sistem pernapasan (C2)","Mendeskripsikan proses pembentukan urin dan fungsi organ ekskresi (C3)"],
+      3:["Menghitung besar usaha menggunakan rumus W = F × s (C3)","Menganalisis hubungan antara usaha, energi kinetik, dan energi potensial (C4)","Mengidentifikasi jenis pesawat sederhana beserta keuntungan mekanisnya (C2)","Menghitung dan membandingkan keuntungan mekanis berbagai pesawat sederhana (C3)"],
+      4:["Menjelaskan karakteristik getaran dan menghitung frekuensi serta periode (C2)","Membedakan gelombang transversal dan longitudinal beserta perhitungan cepat rambatnya (C4)","Menjelaskan sifat-sifat cahaya dan cara kerja alat optik (C2)","Menganalisis mekanisme penglihatan mata dan pendengaran telinga manusia (C4)"],
+      5:["Mengidentifikasi jenis-jenis zat aditif dan adiktif beserta dampaknya (C2)","Membedakan unsur dan senyawa serta menuliskan lambang unsur sesuai IUPAC (C4)","Mengklasifikasikan campuran homogen dan heterogen dengan benar (C2)","Menjelaskan metode pemisahan campuran yang sesuai beserta aplikasinya (C3)"],
+      6:["Mendeskripsikan susunan lapisan bumi beserta karakteristik tiap lapisan (C2)","Menjelaskan mekanisme terjadinya gempa bumi, tsunami, dan erupsi gunung berapi (C2)","Menganalisis penyebab dan dampak pergerakan lempeng tektonik (C4)","Menyusun langkah mitigasi bencana gempa bumi dan gunung berapi (C3)"]
+    };
+    const d = babData[bab];
+    return `${docHeader('doc')}
+      <div class="doc-title-section">
+        <div class="doc-type-badge">TUJUAN PEMBELAJARAN (TP)</div>
+        <div class="doc-main-title">Bab ${bab}: ${d.title}</div>
+        <div class="doc-sub-title">${d.subBab.map(s=>s.label).join(' · ')}</div>
+      </div>
+      ${docMeta('doc', bab, 'Seluruh Sub Bab')}
+      <div class="doc-section">
+        <div class="doc-section-title">A. Rumusan Tujuan Pembelajaran</div>
+        <table class="doc-table">
+          <tr><th>No.</th><th>Rumusan Tujuan Pembelajaran</th><th>Ranah Bloom</th></tr>
+          ${tpMap[bab].map((tp,i)=>`<tr><td>${i+1}.</td><td>${tp.replace(/\s*\(C\d\)/,'')}</td><td>${(tp.match(/\(C\d\)/)||['C3'])[0]}</td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">B. Alokasi Waktu per Sub Bab</div>
+        <table class="doc-table">
+          <tr><th>Sub Bab</th><th>Alokasi Waktu</th></tr>
+          ${d.subBab.map(s=>`<tr><td>${s.label}</td><td>${s.jam}</td></tr>`).join('')}
+          <tr><td><strong>Total</strong></td><td><strong>${d.jam}</strong></td></tr>
+        </table>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">C. Asesmen yang Digunakan</div>
+        <ul class="doc-list">
+          <li>Asesmen Diagnostik – Awal pembelajaran untuk pemetaan pengetahuan awal</li>
+          <li>Asesmen Formatif – Observasi, tanya jawab, dan LKPD selama proses pembelajaran</li>
+          <li>Asesmen Sumatif – Tes tertulis dan proyek di akhir bab</li>
+        </ul>
+      </div>
+      ${docSignature('doc')}`;
+  },
+
+  atp: (bab) => {
+    const d = babData[bab];
+    return `${docHeader('doc')}
+      <div class="doc-title-section">
+        <div class="doc-type-badge">ALUR TUJUAN PEMBELAJARAN (ATP)</div>
+        <div class="doc-main-title">Bab ${bab}: ${d.title}</div>
+        <div class="doc-sub-title">${d.subBab.map(s=>s.label).join(' · ')}</div>
+      </div>
+      ${docMeta('doc', bab, 'Seluruh Sub Bab')}
+      <div class="doc-section">
+        <div class="doc-section-title">A. Alur Tujuan Pembelajaran</div>
+        <table class="doc-table">
+          <tr><th>No.</th><th>Sub Bab / Topik</th><th>Dimensi P3</th><th>Alokasi</th><th>Asesmen</th></tr>
+          ${d.subBab.map((s,i)=>`<tr><td>${i+1}</td><td>${s.label}</td><td>Bernalar Kritis, Mandiri</td><td>${s.jam}</td><td>Observasi, Kuis, LKPD</td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">B. Prasyarat Pembelajaran</div>
+        <p class="doc-text">Sebelum mempelajari Bab ${bab}, peserta didik diharapkan telah memahami konsep dasar IPA dari kelas VII (metode ilmiah, klasifikasi makhluk hidup, konsep dasar fisika dan kimia sederhana).</p>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">C. Alur Ketercapaian</div>
+        <p class="doc-text">Pembelajaran dirancang berjenjang: ${d.subBab.map((s,i)=>`<strong>${s.label}</strong> sebagai fondasi untuk sub bab berikutnya`).join(' → ')}.</p>
+      </div>
+      ${docSignature('doc')}`;
+  },
+
+  modul: (bab) => {
+    // Requires subbab selection
+    const sbIdx = currentSubBab;
+    if(sbIdx === null){
+      return `<div class="empty-state"><div class="icon">👈</div><p>Silakan pilih <strong>Sub Bab</strong> terlebih dahulu<br>dari sidebar kiri untuk melihat Modul Ajar.</p></div>`;
+    }
+    const sb = babData[bab].subBab[sbIdx];
+    const m = modulData[sb.id];
+    if(!m) return `<div class="empty-state"><div class="icon">🚧</div><p>Konten Modul Ajar untuk sub bab ini sedang disiapkan.</p></div>`;
+    const d = babData[bab];
+    return `${docHeader('doc')}
+      <div class="doc-title-section">
+        <div class="doc-type-badge">MODUL AJAR / RENCANA PELAKSANAAN PEMBELAJARAN</div>
+        <div class="doc-main-title">Bab ${bab}: ${d.title}</div>
+        <div class="doc-sub-title">${sb.label}</div>
+      </div>
+      ${docMeta('doc', bab, sb.label)}
+      <div class="doc-section">
+        <div class="doc-section-title">A. Informasi Umum</div>
+        <table class="doc-table">
+          <tr><th>Komponen</th><th>Keterangan</th></tr>
+          <tr><td>Penyusun</td><td>${getVal('f-guru')}</td></tr>
+          <tr><td>Satuan Pendidikan</td><td>${getVal('f-sekolah')}</td></tr>
+          <tr><td>Tahun Pelajaran</td><td>${getVal('f-tahun')}</td></tr>
+          <tr><td>Mata Pelajaran</td><td>Ilmu Pengetahuan Alam (IPA)</td></tr>
+          <tr><td>Fase / Kelas</td><td>D / VIII (Delapan)</td></tr>
+          <tr><td>Semester</td><td>${d.kelas.split('/')[1].trim()}</td></tr>
+          <tr><td>Sub Bab</td><td>${sb.label}</td></tr>
+          <tr><td>Alokasi Waktu</td><td>${sb.jam}</td></tr>
+          <tr><td>Model Pembelajaran</td><td>${m.model}</td></tr>
+        </table>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">B. Tujuan Pembelajaran</div>
+        <p class="doc-text">${m.tujuan}</p>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">C. Pertanyaan Pemantik</div>
+        <p class="doc-text" style="font-style:italic;background:#f5f0e8;padding:.5rem .75rem;border-left:3px solid var(--gold);">"${m.pemantik}"</p>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">D. Kegiatan Pembelajaran</div>
+        <table class="doc-table">
+          <tr><th>Tahap</th><th>Deskripsi Kegiatan</th><th>Waktu</th></tr>
+          ${m.kegiatan.map(k=>`<tr><td><strong>${k.tahap}</strong></td><td>${k.isi}</td><td>${k.waktu}</td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">E. Asesmen</div>
+        <ul class="doc-list">${m.asesmen.map(a=>`<li>${a}</li>`).join('')}</ul>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">F. Media dan Sumber Belajar</div>
+        <ul class="doc-list">${m.media.map(x=>`<li>${x}</li>`).join('')}</ul>
+      </div>
+      ${docSignature('doc')}`;
+  },
+
+  kktp: (bab) => {
+    const d = babData[bab];
+    return `${docHeader('doc')}
+      <div class="doc-title-section">
+        <div class="doc-type-badge">KRITERIA KETERCAPAIAN TUJUAN PEMBELAJARAN (KKTP)</div>
+        <div class="doc-main-title">Bab ${bab}: ${d.title}</div>
+        <div class="doc-sub-title">${d.subBab.map(s=>s.label).join(' · ')}</div>
+      </div>
+      ${docMeta('doc', bab, 'Seluruh Sub Bab')}
+      <div class="doc-section">
+        <div class="doc-section-title">A. Kriteria Ketercapaian</div>
+        <table class="doc-table">
+          <tr><th>Level Pencapaian</th><th>Deskripsi Kinerja</th></tr>
+          <tr><td><strong>Perlu Bimbingan (&lt; 65)</strong></td><td>Belum mampu menjelaskan konsep dasar ${d.title}. Memerlukan bimbingan intensif.</td></tr>
+          <tr><td><strong>Cukup (65–74)</strong></td><td>Mampu menjelaskan sebagian konsep ${d.title} dengan bantuan minimal.</td></tr>
+          <tr><td><strong>Baik (75–84)</strong></td><td>Mampu menjelaskan dan mengaplikasikan konsep ${d.title} pada soal standar.</td></tr>
+          <tr><td><strong>Sangat Baik (85–100)</strong></td><td>Mampu menganalisis, mengevaluasi, dan mengkreasikan solusi berbasis konsep ${d.title}.</td></tr>
+        </table>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">B. Indikator per Sub Bab</div>
+        <table class="doc-table">
+          <tr><th>No.</th><th>Sub Bab</th><th>Teknik Asesmen</th><th>Bobot</th></tr>
+          ${d.subBab.map((s,i)=>`<tr><td>${i+1}</td><td>${s.label}</td><td>Tes Tertulis &amp; Praktikum</td><td>${Math.floor(100/d.subBab.length)}%</td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">C. Tindak Lanjut</div>
+        <ul class="doc-list">
+          <li><strong>Remedial:</strong> Pembelajaran ulang dan tes perbaikan untuk nilai &lt; 75</li>
+          <li><strong>Pengayaan:</strong> Proyek sains, eksplorasi mandiri, dan olimpiade mini untuk nilai ≥ 85</li>
+        </ul>
+      </div>
+      ${docSignature('doc')}`;
+  },
+
+  lkpd: (bab) => {
+    const d = babData[bab];
+    const lkpdMap = {
+      1:{j:"Pengamatan Sel dengan Mikroskop",t:"Mengamati dan membandingkan sel hewan dan sel tumbuhan menggunakan mikroskop cahaya.",a:["Mikroskop cahaya","Kaca preparat & penutup","Larutan Lugol / Methylene Blue","Bawang merah & epitel rongga mulut","Pipet tetes"],l:["Siapkan preparat basah sel bawang merah dan amati mulai perbesaran 40× hingga 400×.","Buat preparat sel epitel rongga mulut dan amati dengan perbesaran yang sama.","Sketsa hasil pengamatan kedua preparat pada kolom yang tersedia.","Identifikasi organel yang terlihat dan catat dalam tabel perbandingan."],q:["Organel apa saja yang terlihat pada sel bawang merah? Sebutkan minimal 3!","Sebutkan 3 perbedaan utama sel tumbuhan dan sel hewan berdasarkan pengamatanmu!","Mengapa kloroplas tidak ditemukan pada sel hewan?","Apa fungsi dinding sel yang hanya ada pada sel tumbuhan?"]},
+      2:{j:"Uji Kandungan Nutrisi Bahan Makanan",t:"Mengidentifikasi kandungan amilum, protein, dan lemak pada bahan makanan.",a:["Tabung reaksi & rak","Larutan Lugol (uji amilum)","Larutan Biuret (uji protein)","Kertas buram (uji lemak)","Bahan makanan: nasi, telur, tempe, mentega"],l:["Siapkan larutan tiap bahan makanan dalam tabung reaksi berbeda.","Uji amilum: teteskan 3 tetes Lugol, amati perubahan warna (biru-hitam = +).","Uji protein: teteskan 3 tetes Biuret, kocok perlahan (ungu = +).","Uji lemak: oleskan pada kertas buram, tunggu 5 menit (transparan = +)."],q:["Bahan makanan apa saja yang mengandung amilum? Berikan buktinya!","Di organ pencernaan mana amilum mulai dicerna secara kimiawi? Oleh enzim apa?","Mengapa lemak tidak larut dalam air? Apa peran empedu dalam pencernaan lemak?","Buatlah kesimpulan mengapa tubuh memerlukan ketiga zat makanan tersebut!"]},
+      3:{j:"Percobaan Usaha pada Bidang Miring",t:"Menyelidiki hubungan antara sudut kemiringan dengan gaya yang diperlukan untuk memindahkan beban.",a:["Neraca pegas (0–5 N)","Papan miring & penyangga","Troli / balok kayu","Penggaris & busur derajat","Beban 200 g & 500 g"],l:["Susun papan miring dengan sudut 15°, 30°, dan 45°.","Tarik troli ke atas melalui bidang miring menggunakan neraca pegas. Catat gaya F.","Hitung usaha W = F × s untuk tiap sudut. Bandingkan dengan mengangkat langsung.","Ulangi untuk beban yang berbeda dan catat semua data."],q:["Bagaimana hubungan antara sudut kemiringan dan besar gaya kuasa yang diperlukan?","Apakah usaha yang dilakukan pada bidang miring sama dengan mengangkat langsung? Jelaskan!","Hitunglah keuntungan mekanis bidang miring jika panjang = 2 m dan tinggi = 0,5 m!","Berikan 3 contoh penggunaan bidang miring dalam kehidupan sehari-hari!"]},
+      4:{j:"Pembentukan Bayangan pada Lensa Cembung",t:"Menyelidiki sifat-sifat bayangan yang dibentuk lensa cembung pada berbagai jarak benda.",a:["Lensa cembung (f = 10 cm)","Layar putih","Sumber cahaya / lilin","Penggaris","Rel optik / papan berlubang"],l:["Letakkan benda pada jarak s = 30 cm dari lensa (s > 2F). Cari bayangan di layar.","Ulangi untuk s = 15 cm (F < s < 2F) dan s = 8 cm (s < F).","Ukur jarak bayangan (s') dan catat sifat bayangan (nyata/maya, tegak/terbalik, besar/kecil).","Hitung perbesaran m = s'/s untuk tiap percobaan."],q:["Pada jarak benda berapa lensa cembung menghasilkan bayangan nyata yang diperbesar?","Mengapa pada s < F bayangan tidak bisa ditangkap di layar?","Gunakan rumus 1/f = 1/s + 1/s'. Buktikan nilai f = 10 cm dari data percobaanmu!","Kaitkan hasil percobaan ini dengan cara kerja salah satu alat optik!"]},
+      5:{j:"Identifikasi Zat Aditif pada Produk Kemasan",t:"Mengidentifikasi dan mengklasifikasikan zat aditif pada berbagai produk makanan dan minuman kemasan.",a:["5 kemasan produk makanan/minuman berbeda","Lembar observasi","Referensi kode zat aditif BPOM","Alat tulis"],l:["Kumpulkan 5 kemasan produk berbeda (snack, minuman, mie instan, dll).","Baca label komposisi dan catat semua bahan tambahan yang tertulis.","Klasifikasikan tiap zat ke dalam: pewarna / pengawet / pemanis / penyedap / antioksidan.","Tentukan apakah tiap zat aditif bersifat alami atau sintetis."],q:["Zat pengawet apa yang paling sering kamu temukan? Apa risiko konsumsi berlebih?","Mengapa regulasi BPOM diperlukan untuk mengawasi zat aditif dalam makanan?","Apa perbedaan zat aditif dan zat adiktif? Berikan masing-masing 2 contoh!","Berdasarkan analisismu, produk mana yang menurutmu paling 'aman' untuk dikonsumsi? Jelaskan alasannya!"]},
+      6:{j:"Simulasi Pergerakan Lempeng Tektonik",t:"Memodelkan tiga jenis batas lempeng tektonik dan menganalisis dampak geologis yang ditimbulkan.",a:["Plastisin 2 warna","Baki plastik besar","Air","Pewarna makanan merah","Kamera HP / alat tulis"],l:["Buat 2 lempeng dari plastisin (20×10×2 cm) dengan warna berbeda.","Simulasikan batas konvergen: dorong kedua lempeng saling mendekat. Amati yang terjadi.","Simulasikan batas divergen: tarik kedua lempeng menjauh. Teteskan pewarna merah di celah.","Simulasikan batas transform: geser kedua lempeng berlawanan arah secara horizontal."],q:["Pada simulasi konvergen, fenomena geologi apa yang terbentuk? Jelaskan proses subduksi!","Mengapa celah yang terbentuk pada batas divergen diisi material baru (magma)?","Tunjukkan pada peta: di mana batas lempeng transform terbesar di dunia?","Mengapa Indonesia sangat rawan gempa? Kaitkan dengan posisi lempeng tektonik!"]}
+    };
+    const lk = lkpdMap[bab];
+    return `${docHeader('doc')}
+      <div class="doc-title-section">
+        <div class="doc-type-badge">LEMBAR KERJA PESERTA DIDIK (LKPD)</div>
+        <div class="doc-main-title">Bab ${bab}: ${d.title}</div>
+        <div class="doc-sub-title">${lk.j}</div>
+      </div>
+      <div class="doc-meta-grid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="doc-meta-item"><span class="doc-meta-label">Nama Siswa</span><span>: _____________________</span></div>
+        <div class="doc-meta-item"><span class="doc-meta-label">Kelas / No.</span><span>: __________ / ______</span></div>
+        <div class="doc-meta-item"><span class="doc-meta-label">Tanggal</span><span>: _____________________</span></div>
+      </div>
+      <div class="doc-section"><div class="doc-section-title">A. Tujuan</div><p class="doc-text">${lk.t}</p></div>
+      <div class="doc-section"><div class="doc-section-title">B. Alat dan Bahan</div><ul class="doc-list">${lk.a.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="doc-section"><div class="doc-section-title">C. Langkah Kerja</div><ol class="doc-list">${lk.l.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+      <div class="doc-section"><div class="doc-section-title">D. Tabel Pengamatan</div><div class="answer-box" style="min-height:75px">Isi tabel hasil pengamatanmu di sini...</div></div>
+      <div class="doc-section"><div class="doc-section-title">E. Pertanyaan Diskusi</div>
+        ${lk.q.map((q,i)=>`<p class="doc-text" style="margin-bottom:.2rem"><strong>${i+1}. ${q}</strong></p><div class="answer-box">Jawaban: ................................................................</div>`).join('')}
+      </div>
+      <div class="doc-section"><div class="doc-section-title">F. Kesimpulan</div><div class="answer-box" style="min-height:65px">Berdasarkan percobaan yang telah dilakukan, dapat disimpulkan bahwa ...</div></div>
+      ${docSignature('doc')}`;
+  },
+
+  bahan: (bab) => {
+    const sbIdx = currentSubBab;
+    if(sbIdx === null){
+      return `<div class="empty-state"><div class="icon">👈</div><p>Silakan pilih <strong>Sub Bab</strong> terlebih dahulu<br>dari sidebar kiri untuk melihat Bahan Ajar.</p></div>`;
+    }
+    const sb = babData[bab].subBab[sbIdx];
+    const b = bahanData[sb.id];
+    if(!b) return `<div class="empty-state"><div class="icon">🚧</div><p>Konten Bahan Ajar sedang disiapkan.</p></div>`;
+    const d = babData[bab];
+    return `${docHeader('doc')}
+      <div class="doc-title-section">
+        <div class="doc-type-badge">BAHAN AJAR – RINGKASAN MATERI SISWA</div>
+        <div class="doc-main-title">Bab ${bab}: ${d.title}</div>
+        <div class="doc-sub-title">${sb.label}</div>
+      </div>
+      ${docMeta('doc', bab, sb.label)}
+      ${b.isi.map(s=>`<div class="doc-section"><div class="doc-section-title">${s.judul}</div><p class="doc-text">${s.teks}</p></div>`).join('')}
+      <div class="doc-section">
+        <div class="doc-section-title">Kata Kunci</div>
+        <div style="background:#f5f0e8;border:1px solid var(--border);padding:.5rem .75rem;font-size:.74rem;line-height:2">
+          ${b.katakunci.map(k=>`<span style="display:inline-block;background:var(--ink);color:var(--cream);padding:.1rem .45rem;border-radius:2px;margin:.15rem;font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.04em">${k}</span>`).join(' ')}
+        </div>
+      </div>
+      <div class="doc-section">
+        <div class="doc-section-title">Soal Latihan Mandiri</div>
+        <ol class="doc-list">
+          <li>Jelaskan konsep utama dari <em>${sb.label}</em> dengan kata-katamu sendiri!</li>
+          <li>Berikan 2 contoh nyata penerapan materi ini dalam kehidupan sehari-hari!</li>
+          <li>Buatlah peta konsep mini yang merangkum isi sub bab ini!</li>
+        </ol>
+      </div>
+      ${docSignature('doc')}`;
+  }
+};
+
+// ============================================================
+// RENDER
+// ============================================================
+function render(){
+  const gen = contentGenerators[currentType];
+  const html = gen ? gen(currentBab) : '';
+  document.getElementById('doc-content').innerHTML = html;
+  // show/hide sub-bab notice
+  const needsSub = (currentType === 'modul' || currentType === 'bahan');
+  const notice = document.getElementById('subbab-notice');
+  notice.style.display = (needsSub && currentSubBab === null) ? 'block' : 'none';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function buildNav(){
+  const nav = document.getElementById('bab-nav');
+  nav.innerHTML = '';
+  Object.keys(babData).forEach(bn => {
+    const bab = +bn;
+    const d = babData[bab];
+    const item = document.createElement('div');
+    item.className = 'bab-item';
+    item.innerHTML = `
+      <button class="bab-header ${bab===currentBab?'active':''}" data-bab="${bab}" onclick="toggleBab(${bab})">
+        <div><span class="bab-num">BAB ${bab}</span>${d.title}</div>
+        <span class="bab-arrow ${bab===openBab?'open':''}">▶</span>
+      </button>
+      <div class="subbab-panel ${bab===openBab?'open':''}">
+        ${d.subBab.map((sb,i)=>`
+          <button class="subbab-btn ${bab===currentBab && i===currentSubBab?'active':''}"
+            onclick="selectSubBab(${bab},${i})">
+            <span class="subbab-num">${sb.id}</span>${sb.label.replace(/^\d+\.\d+ /,'')}
+          </button>`).join('')}
+      </div>`;
+    nav.appendChild(item);
+  });
+}
+
+function toggleBab(bab){
+  if(openBab === bab){
+    // just select bab, keep open
+    selectBab(bab);
+  } else {
+    openBab = bab;
+    selectBab(bab);
+  }
+}
+
+function selectBab(bab){
+  currentBab = bab;
+  currentSubBab = null;
+  openBab = bab;
+  buildNav();
+  render();
+}
+
+function selectSubBab(bab, idx){
+  currentBab = bab;
+  openBab = bab;
+  currentSubBab = idx;
+  buildNav();
+  render();
+}
+
+function selectType(t){
+  currentType = t;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.type === t));
+  render();
+}
+
+// ============================================================
+// LOCALSTORAGE
+// ============================================================
+const STORAGE_KEY = 'ipa_smp8_identitas';
+const FIELDS = ['f-sekolah','f-guru','f-nip-guru','f-kepsek','f-nip-kepsek','f-tahun'];
+
+function saveIdentity(){
+  const data = {};
+  FIELDS.forEach(fid => { data[fid] = getVal(fid); });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e){}
+}
+
+function loadIdentity(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    FIELDS.forEach(fid => {
+      const el = document.getElementById(fid);
+      if(el && data[fid] !== undefined) el.value = data[fid];
+    });
+  } catch(e){}
+}
+
+function bindIdentity(){
+  FIELDS.forEach(fid => {
+    document.getElementById(fid).addEventListener('input', () => {
+      saveIdentity();
+      render();
+      document.getElementById('hdr-tp').textContent = getVal('f-tahun');
+    });
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadIdentity();
+  buildNav();
+  render();
+  bindIdentity();
+  document.getElementById('hdr-tp').textContent = getVal('f-tahun');
+});
+</script>
+</body>
+</html>
